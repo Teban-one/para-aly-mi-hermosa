@@ -12,6 +12,7 @@ const M = (() => {
     perrito: () => p('M27,20Q8,20 9,50Q12,61 21,54Q29,42 31,24Z', '#FFF0B3') + p('M73,20Q92,20 91,50Q88,61 79,54Q71,42 69,24Z', '#FFF0B3') + p('M23,20Q24,3 50,2Q77,3 77,20Q50,27 23,20Z', '#8A4B26') + `<circle cx="50" cy="1" r="3.5" fill="#8A4B26"/>`,
     marinero: () => p('M30,21L25,8Q50,-1 76,8L70,21Q50,25 30,21Z', '#fff') + p('M29,16L71,16 70,22Q50,26 30,22Z', C.cobalto),
     boina: c => p('M22,20Q18,5 48,3Q80,4 79,17Q50,26 22,20Z', c) + `<circle cx="47" cy="3" r="3" fill="${c}"/>`,
+    velo: () => p('M29,18Q10,52 2,122Q14,128 25,119Q22,66 33,30ZM71,18Q90,52 98,122Q86,128 75,119Q78,66 67,30Z', '#fff', 'opacity=".86"') + [[31, 19, C.rosa], [40, 14, '#fff'], [50, 12, C.magenta], [60, 14, '#fff'], [69, 19, C.rosa]].map(([x, y, c]) => `<path d="${F.flor(x, 5)}" fill="${c}" transform="translate(${x} ${y}) scale(.17)"/><circle cx="${x}" cy="${y}" r="1.8" fill="${C.ocre}"/>`).join(''),
     lazo: c => p('M50,12Q36,-1 31,6Q29,15 50,13Q70,17 70,7Q65,0 50,12Z', c)
   };
   const detalles = {
@@ -45,6 +46,7 @@ const M = (() => {
     blanco: [ella({ pelo: '#F5F1FA', torso: '#fff', falda: '#DDD5EA', det: 'corazon', cdet: C.bermellon, zapato: '#A79DBB' }), el({ pelo: '#F5F1FA', torso: '#fff', pierna: '#B9AFCB', det: 'corazon', cdet: C.bermellon, zapato: '#8C81A3' })],
     marineros: [ella({ torso: '#fff', det: 'rayas', cdet: C.azul, falda: C.cobalto, gorro: 'marinero' }), el({ torso: '#fff', det: 'rayas', cdet: C.azul, pierna: C.cobalto, gorro: 'marinero' })],
     gala: [ella({ pelo: '#9A1B33', torso: '#C22443', falda: '#8E1230', det: 'gala', cdet: C.tinta, gorro: 'lazo', cgorro: C.amarillo }), el({ pelo: '#9A1B33', torso: '#C22443', pierna: '#8E1230', det: 'gala', cdet: C.tinta })],
+    novios: [ella({ torso: '#fff', falda: '#FFF6FA', det: 'corazon', cdet: C.rosa, gorro: 'velo', zapato: C.rosa }), el({ torso: C.tinta, pierna: C.tinta, det: 'gala', cdet: C.bermellon, zapato: '#000' })],
     noche: [ella({ torso: C.lila, falda: '#6B43B8', det: 'estrella', cdet: C.amarillo, gorro: 'corona' }), el({ torso: C.lila, pierna: '#6B43B8', det: 'estrella', cdet: C.amarillo })],
     santa: [ella({ torso: C.bermellon, falda: '#C42B17', det: 'santa', gorro: 'santa' }), el({ torso: C.bermellon, pierna: '#C42B17', det: 'santa', gorro: 'santa' })]
   };
@@ -80,6 +82,9 @@ const M = (() => {
       <circle cx="66" cy="216" r="21" fill="#5A2C18"/><path d="M44,274L89,273 90,284 43,285Z" fill="#5A2C18"/><path d="${F.flor(8, 6)}" fill="${C.rosa}" transform="translate(96 288) scale(.28)"/><path d="${F.formas.corazon().d}" fill="${C.bermellon}" transform="translate(24 236) scale(.2)"/>
       <g class="cuerdas-g" stroke="${C.crema}" stroke-width="1.5">${[58, 61.2, 64.4, 67.6, 70.8, 74].map((x, i) => `<path style="--n:${i}" d="M${x},22L${x},279"/>`).join('')}</g></svg>`;
 
+  // Piano de cola, visto de lado.
+  const piano = () => `<svg viewBox="0 0 330 250" aria-hidden="true"><path d="M74,112Q150,10 316,6Q300,70 262,112Z" fill="#0E1030"/><path d="M92,108Q160,28 298,20Q284,70 252,108Z" fill="#8A4B26"/><path d="M196,112L262,34 266,37 204,114Z" fill="${C.ocre}"/><path d="M20,112L306,106Q318,128 300,152L22,158Z" fill="${C.tinta}"/><path d="M8,136L96,133 96,150 8,154Z" fill="${C.crema}"/><g class="teclas">${[0, 1, 2, 3, 4, 5].map(i => `<path style="--n:${i}" d="M${17 + i * 13},135L${24 + i * 13},135 ${24 + i * 13},145 ${17 + i * 13},145Z" fill="${C.tinta}"/>`).join('')}</g><path d="M2,150L104,146 104,160 2,164Z" fill="#0E1030"/><path d="M40,158L58,157 54,238 46,238ZM240,152L260,152 256,236 247,236ZM148,155L164,155 160,232 152,232Z" fill="${C.tinta}"/><path d="M58,80L104,72 108,108 60,112Z" fill="${C.crema}"/><path d="M68,88L96,84M69,97L98,93" stroke="${C.bermellon}" stroke-width="3" stroke-linecap="round"/><path d="${F.flor(41, 6)}" fill="${C.rosa}" transform="translate(286 104) scale(.34)"/><path d="${F.flor(43, 6)}" fill="${C.magenta}" transform="translate(262 100) scale(.26)"/></svg>`;
+
   const corona = `<svg viewBox="20 -12 60 40" aria-hidden="true">${gorros.corona()}</svg>`;
-  return { pareja, cuarto, coche, guitarra, corona };
+  return { pareja, cuarto, coche, guitarra, piano, corona };
 })();

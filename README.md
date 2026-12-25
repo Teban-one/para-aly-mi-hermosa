@@ -1,6 +1,6 @@
 # Un día para Aly
 
-Un día entero de papel recortado, de las 6:00 a la medianoche, en trece escenas.
+Un día entero de papel recortado, de las 6:00 a la medianoche, en catorce escenas.
 
 **Verla:** https://teban-one.github.io/para-aly-mi-hermosa/
 

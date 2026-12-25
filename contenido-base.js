@@ -22,6 +22,8 @@ const BASE = {
     'mesa.s': 'Todo lo que no cupo en ningún otro lado.',
     'feria.t': 'Otra vuelta contigo',
     'feria.s': 'La rueda gira alrededor de ti, claro.',
+    'arco.t': 'Un arco para los dos',
+    'arco.s': 'Con flores, piano y todo.',
     'mar.t': 'Para cuando la necesites',
     'mar.s': 'Abre la botella que te haga falta hoy.',
     'radio.t': 'Ponle play',

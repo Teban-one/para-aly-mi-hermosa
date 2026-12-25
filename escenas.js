@@ -1,4 +1,4 @@
-/* Las trece horas del día. Cada escena: su cielo, dónde va el sol y su decorado. */
+/* Las catorce horas del día. Cada escena: su cielo, dónde va el sol y su decorado. */
 
 // Texto editable, hueco de foto y encabezado: las tres piezas que se repiten.
 const txt = (k, tag = 'p', cls = '', ph = 'Escribe aquí') => `<${tag} class="${cls}" data-t="${k}" data-ph="${ph}"></${tag}>`;
@@ -73,9 +73,9 @@ const HORAS = [
     cielo: ['#45B5C4', '#79CBC9', '#A9DDCB', '#DCEBC0', '#FFE48A'], astro: '#FFC21A', sol: [80, 20, .8], sm: [84, 12, .9],
     html: () => F.colina(71, '#F5B73C', 34, 90, 0) + F.planta(72, C.hoja, 1, 14, 34, -5, 1) + F.planta(75, C.magenta, 94, 14, 30, 6, 1) + F.colina(73, C.coral, 21, 60, 1) +
       titulo('tendedero', 'izq m-izq') +
-      `<div class="cuerdas">${veces(2, g => `<div class="cuerda"><svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0,4Q150,60 300,4" fill="none" stroke="#FFF6E0" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
-        ${veces(3, j => { const i = g * 3 + j; return `<div class="colgado" style="--x:${[17, 50, 83][j]};--y:${[.47, .77, .47][j]};--r:${[-3, 2, 4, -2, 3, -4][i]}deg;--n:${i}"><i class="pinza" style="background:${[C.bermellon, C.cobalto, C.hoja, C.magenta, C.ocre, C.azul][i]}"></i>${foto('tendedero' + i, 'la foto ' + (i + 1), 30 + i)}${txt('tendedero' + i, 'p', 'pie', 'Escribe algo')}</div>`; })}</div>`)}</div>` +
-      F.colina(74, C.bermellon, 13, 50, 2) + F.planta(76, C.amarillo, 38, 3, 14, 5, 3, { lobulos: 3 }) + F.planta(77, C.rosa, 62, 2, 17, -7, 3, { lobulos: 4 }) + M.pareja('perritos', [50, 8, 20], [50, 8, 10.5])
+      `${veces(2, k => `<div class="cuerdas ${k ? 'fuera' : ''}">${veces(2, g => `<div class="cuerda"><svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0,4Q150,60 300,4" fill="none" stroke="#FFF6E0" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+        ${veces(3, j => { const i = k * 6 + g * 3 + j, q = i % 6; return `<div class="colgado" style="--x:${[17, 50, 83][j]};--y:${[.47, .77, .47][j]};--r:${[-3, 2, 4, -2, 3, -4][q]}deg;--n:${q}"><i class="pinza" style="background:${[C.bermellon, C.cobalto, C.hoja, C.magenta, C.ocre, C.azul][q]}"></i>${foto('tendedero' + i, 'la foto ' + (i + 1), 30 + i)}${txt('tendedero' + i, 'p', 'pie', 'Escribe algo')}</div>`; })}</div>`)}</div>`)}<button type="button" class="papel-btn chico" id="tanda">Colgar otra tanda</button>` +
+      F.colina(74, C.bermellon, 13, 50, 2) + F.planta(76, C.amarillo, 38, 3, 14, 5, 3, { lobulos: 3 }) + F.planta(77, C.rosa, 62, 2, 17, -7, 3, { lobulos: 4 }) + M.pareja('perritos', [50, 8, 20], [25, 8, 10.5])
   },
   {
     id: 'mesa', h: '4:00', m: 'p. m.', nombre: 'Los recortes', tinta: 'tinta',
@@ -85,6 +85,7 @@ const HORAS = [
       const sobras = [[2, 34], [10, 62], [3, 82], [17, 88], [91, 46], [84, 66], [94, 80], [80, 90], [13, 30], [88, 32]];
       return `<div class="sobras" aria-hidden="true">${sobras.map(([x, y], i) => `<span class="capa" style="left:${x}%;top:${y}%;--g:${z() * 360 | 0}deg;--i:${i % 4}">${F.recorte(n[i % 8], VIVOS[(i * 3) % 8])}</span>`).join('')}</div>` +
         titulo('mesa', 'izq m-izq') + `<div class="mesa"><div class="hojas" data-libre></div>
+        <div class="pasahojas"><button type="button" data-pasa="-1" aria-label="Hojas anteriores"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2,15L18,2 17,11 38,10 37,20 17,20 19,28Z" fill="currentColor"/></svg></button><p aria-live="polite"></p><button type="button" data-pasa="1" aria-label="Más hojas"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M38,15L22,2 23,11 2,10 3,20 23,20 21,28Z" fill="currentColor"/></svg></button></div>
         <div class="solo-edita mesa-barra"><div class="fila" data-libre>
           <button type="button" data-m="foto">Foto</button><button type="button" data-m="texto">Texto</button><button type="button" data-m="recortes" aria-expanded="false">Recortes</button><button type="button" data-m="pincel" aria-pressed="false">Pincel</button><button type="button" data-m="deshacer">Borrar trazo</button><button type="button" data-m="hoja">Otra hoja</button><button type="button" data-m="quitarhoja">Quitar hoja</button>
           <span class="colores">${['tinta', 'cobalto', 'azul', 'hoja', 'lima', 'amarillo', 'ocre', 'bermellon', 'magenta', 'rosa', 'crema'].map(k => `<button type="button" data-color="${C[k]}" style="background:${C[k]}" aria-label="Color ${k}"></button>`).join('')}</span></div>
@@ -106,6 +107,24 @@ const HORAS = [
           ${veces(8, i => `<div class="cabina ${i % 2 ? 'azul' : 'roja'}" style="--a:${i * 45}deg"><div class="derecha"><svg class="toldo" viewBox="0 0 100 34" aria-hidden="true"><path d="M50,0Q92,6 98,24Q90,36 82,25Q74,37 66,25Q58,37 50,25Q42,37 34,25Q26,37 18,25Q10,36 2,24Q8,6 50,0Z" fill="${[C.bermellon, C.azul][i % 2]}"/></svg>${foto('feria' + i, 'la cabina ' + (i + 1), 50 + i)}</div></div>`)}</div></div>` +
         F.colina(83, '#7A1748', 17, 50, 2) + F.planta(84, C.ocre, 46, 5, 16, -5, 3, { lobulos: 4 }) + F.planta(86, C.coral, 80, 4, 20, 6, 3) +
         M.pareja('blanco', [24, 8.5, 26], [24, 8, 14], { brazo: 40, extra: `<g class="globito"><path d="M18,88Q2,50 6,18" fill="none" stroke="${C.crema}" stroke-width="1.6"/><path d="M6,-14Q24,-12 23,4Q20,18 7,20Q-8,17 -9,3Q-8,-12 6,-14Z" fill="${C.verde}"/></g>` });
+    }
+  },
+  {
+    id: 'arco', h: '6:15', m: 'p. m.', nombre: 'El arco de flores', tinta: 'tinta',
+    cielo: ['#E9779C', '#F191A8', '#F7B0B2', '#FBCDB8', '#FFE7BD'], astro: '#FFF6E0', sol: [50, 44, .8], sm: [50, 40, 1.02],
+    html: () => {
+      const z = F.azar(67), PETALO = ['#F58FB0', '#FBC9D6', '#EC6A97', '#FFF6E0'];
+      const arbol = (x, h, g, i) => `<svg class="capa arbol" style="left:${x}%;--h:${h}vh;--i:${i}" viewBox="0 0 300 400" aria-hidden="true"><path d="M138,400Q150,300 136,214L96,160 108,152 142,190 146,120 158,120 160,196 206,146 216,156 168,226Q170,310 184,400Z" fill="#6E3B22"/>${[[84, 128, 74, 0], [214, 122, 78, 2], [150, 74, 84, 1], [110, 178, 50, 1], [200, 186, 48, 0]].map(([a, b, r, k], j) => `<path d="${F.blob(g + j, 11, r, .26)}" fill="${PETALO[k]}" transform="translate(${a} ${b})"/>`).join('')}${veces(9, j => `<path d="${F.flor(g + 20 + j, 5, 14, 46)}" fill="${PETALO[j % 2 ? 3 : 2]}" transform="translate(${50 + z() * 200 | 0} ${40 + z() * 150 | 0}) scale(${(.16 + z() * .1).toFixed(2)})"/>`)}</svg>`;
+      const puntos = [...veces(8, i => `${28},${452 - i * 32};`).split(';'), ...veces(13, i => { const a = Math.PI + i * Math.PI / 12; return `${(200 + Math.cos(a) * 172).toFixed(0)},${(200 + Math.sin(a) * 172).toFixed(0)};`; }).split(';'), ...veces(8, i => `${372},${228 + i * 32};`).split(';')].filter(Boolean).map(p => p.split(',').map(Number));
+      const verde = puntos.map(([x, y], i) => `<path d="${F.formas.hoja().d}" fill="${[C.hoja, C.verde, C.lima][i % 3]}" transform="translate(${x} ${y}) rotate(${z() * 360 | 0}) scale(.44) translate(-50 -50)"/>`).join('');
+      const flores = puntos.map(([x, y], i) => `<path d="${F.flor(300 + i, 5 + i % 3, 18, 46)}" fill="${PETALO[i % 4]}" transform="translate(${(x + z() * 16 - 8).toFixed(0)} ${(y + z() * 12 - 6).toFixed(0)}) scale(${(.42 + z() * .2).toFixed(2)})"/><circle cx="${x}" cy="${y}" r="4.5" fill="${C.ocre}"/>`).join('');
+      return `<div class="petalos" aria-hidden="true">${veces(16, i => `<i style="--x:${(z() * 100).toFixed(1)}%;--n:${i};--t:${(8 + z() * 7).toFixed(1)}s;--c:${PETALO[i % 4]}"></i>`)}</div>` +
+        F.colina(151, '#F7A8B8', 38, 80, 0) + arbol(6, 66, 400, 1) + arbol(94, 72, 430, 1) + F.colina(152, '#8FCB7A', 22, 60, 1) + titulo('arco', 'cen') +
+        `<svg class="capa arco" style="--i:2" viewBox="0 0 400 470" aria-hidden="true"><path d="M16,470L16,200A184,184 0 0 1 384,200L384,470 358,470 358,202A158,158 0 0 0 42,202L42,470Z" fill="${C.crema}"/>${verde}${flores}</svg>` +
+        `<svg class="capa camino" style="--i:2" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M150,2Q200,-3 250,2L372,100 28,100Z" fill="#C92B6B"/><path d="M160,4Q200,0 240,4L346,100 54,100Z" fill="#EC6A97"/></svg>` +
+        M.pareja('novios', [50, 11.5, 24], [50, 33.5, 13], { i: 4 }) +
+        veces(2, i => `<div class="retrato r${i}">${foto('arco' + i, 'el retrato ' + (i + 1), 90 + i)}${txt('arco' + i, 'p', 'pie', 'Escribe algo')}</div>`) +
+        `<button type="button" class="capa piano toca" style="--i:4" aria-label="Tocar el piano">${M.piano()}</button>` + F.planta(153, C.rosa, 36, 3, 13, -7, 4, { lobulos: 4 }) + F.planta(154, C.magenta, 65, 3, 15, 6, 4, { lobulos: 4 });
     }
   },
   {

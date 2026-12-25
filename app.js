@@ -187,9 +187,11 @@
 
   function verFoto(slot) {
     const m = D.medios[slot]; if (!m) return;
+    verImagen(m.src, D.textos['pie:' + slot] || (/^(ventana|tendedero|arco)/.test(slot) ? D.textos[slot] : '') || '');
+  }
+  function verImagen(src, pie = '') {
     abre('<figure><img alt=""></figure><figcaption></figcaption>', 'grande');
-    const pie = D.textos['pie:' + slot] || (slot.startsWith('ventana') || slot.startsWith('tendedero') ? D.textos[slot] : '') || '';
-    $('img', dlg).src = m.src; $('img', dlg).alt = pie || 'Foto'; $('figcaption', dlg).textContent = pie;
+    const im = $('img', dlg); im.onload = () => { if (im.naturalHeight > 1200) { im.classList.add('amplia'); if (!pie) $('figcaption', dlg).textContent = 'Tócala otra vez para acercarla.'; } }; im.src = src; $('img', dlg).alt = pie || 'Foto'; $('figcaption', dlg).textContent = pie;
   }
 
   /* ───────── Fotos ───────── */
@@ -369,6 +371,12 @@
           o.connect(l).connect(a).connect(sale); o.start(t0); o.stop(t0 + 2);
         });
       },
+      // La marcha nupcial de Wagner (1850), en cajita de música
+      marcha() {
+        prende(); const t = ctx.currentTime + .05, B = .5;
+        'G4 0 C5 1 C5 1.75 C5 2 G4 4 D5 5 B4 5.75 C5 6 G4 8 C5 9 F5 9.75 F5 10 E5 11 D5 11.75 C5 12 B4 13 C5 13.75 D5 14'.match(/\S+ \S+/g).forEach(x => { const [n, k] = x.split(' '); toca(hz(n), t + k * B, .2); });
+        'C3 1 G3 2 E4 2 C3 5 G3 6 E4 6 F3 9 A3 10 C4 10 C3 12 G3 13 G3 14 B3 14'.match(/\S+ \S+/g).forEach(x => { const [n, k] = x.split(' '); toca(hz(n), t + k * B, .085); });
+      },
       humor(n) { noche = n; }, get dueno() { return dueno; }
     };
   })();
@@ -508,15 +516,23 @@
   function pintaHojas() {
     const cont = $('.hojas'), x = cont.scrollLeft;
     cont.innerHTML = D.hojas.map((h, i) => `<div class="hoja" data-hoja="${i}"></div>`).join('');
-    D.hojas.forEach((_, i) => pintaHoja(i)); cont.scrollLeft = x;
+    D.hojas.forEach((_, i) => pintaHoja(i)); cont.scrollLeft = x; cuentaHojas();
   }
+  // Las hojas que se ven enteras (o casi) ahora mismo
+  const aLaVista = () => { const c = $('.hojas'), r = c.getBoundingClientRect(); return $$('.hoja').map((h, i) => [i, h.getBoundingClientRect()]).filter(([, q]) => Math.min(q.right, r.right) - Math.max(q.left, r.left) > q.width * .8).map(([i]) => i); };
+  function cuentaHojas() {
+    const v = aLaVista(), n = D.hojas.length, c = $('.hojas'); if (!v.length) return;
+    $('.pasahojas p').textContent = v.length > 1 ? `Hojas ${v[0] + 1} a ${v.at(-1) + 1} de ${n}` : `Hoja ${v[0] + 1} de ${n}`;
+    $('[data-pasa="-1"]').disabled = c.scrollLeft < 5; $('[data-pasa="1"]').disabled = c.scrollLeft > c.scrollWidth - c.clientWidth - 5;
+  }
+  function pasaHojas(d) { const c = $('.hojas'), [a, b] = $$('.hoja'); if (b) c.scrollBy({ left: d * Math.max(1, aLaVista().length) * (b.offsetLeft - a.offsetLeft), behavior: quieto.matches ? 'auto' : 'smooth' }); }
   function pintaHoja(i) {
     const caja = $(`[data-hoja="${i}"]`), items = D.hojas[i]; if (!caja) return; caja.replaceChildren();
     for (const o of items) {
       if (o.t === 'trazo') continue;
       const e = crea('div', { className: 'item' + (o.id === itemSel ? ' sel' : '') }); e.dataset.id = o.id; ponItem(e, o);
       if (o.t === 'corte') e.innerHTML = F.recorte(o.forma, /^#[\da-f]{6}$/i.test(o.c) ? o.c : C.cobalto);
-      if (o.t === 'foto') { const m = D.medios['mesa:' + o.id]; if (!m) continue; e.append(crea('img', { src: m.src, alt: 'Foto en la hoja', draggable: false })); }
+      if (o.t === 'foto') { const m = D.medios['mesa:' + o.id]; if (!m) continue; e.append(crea('img', { src: m.src, alt: 'Foto en la hoja', draggable: false })); if (!editando) { e.tabIndex = 0; e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'Ver esta foto en grande'); } }
       if (o.t === 'texto') e.append(crea('div', { className: 't', textContent: o.txt }));
       if (editando) e.insertAdjacentHTML('beforeend', '<span class="asa" title="Girar y cambiar tamaño">⤡</span><span class="quita" title="Quitar">×</span><span class="sube" title="Traer al frente">↑</span>');
       caja.append(e);
@@ -563,7 +579,7 @@
     t.oninput = () => { const o = busca(e.dataset.id); if (o) { o.txt = t.textContent; cambio(); } };
   }
   function eventosMesa() {
-    const cont = $('.hojas'); let g = null;
+    const cont = $('.hojas'); let g = null, tH; cont.addEventListener('scroll', () => { clearTimeout(tH); tH = setTimeout(cuentaHojas, 90); }, { passive: true });
     cont.addEventListener('pointerdown', ev => {
       if (!editando) return; const caja = ev.target.closest('.hoja'); if (!caja) return; const h = +caja.dataset.hoja, R = caja.getBoundingClientRect(), e = ev.target.closest('.item');
       if (pintando) {
@@ -663,8 +679,13 @@
       if (b = q('[data-ir]')) { if (b.closest('#e-portada')) papelitos(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2); return ir(+b.dataset.ir); }
       if (b = q('.letra')) { const r = b.getBoundingClientRect(); return papelitos(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2); }
       if (b = q('.postigos')) { const v = b.closest('.ventana'), ab = v.classList.toggle('abierta'); b.setAttribute('aria-expanded', ab); return; }
+      if (b = q('.amplia')) return void dlg.classList.toggle('lupa');
       if (q('dialog')) return;
       if (b = q('[data-foto]')) { e.stopPropagation(); return editando ? D.medios[b.dataset.foto] ? ajustaFoto(b.dataset.foto) : cambiaFoto(b.dataset.foto) : verFoto(b.dataset.foto); }
+      if (!editando && (b = q('.item[role=button]'))) return verImagen($('img', b).src);
+      if (b = q('[data-pasa]')) return pasaHojas(+b.dataset.pasa);
+      if (q('#tanda')) return $$('.cuerdas').forEach(c => c.classList.toggle('fuera'));
+      if (q('.piano')) { b = q('.piano'); b.classList.remove('suena'); b.offsetWidth; b.classList.add('suena'); para(); Caja.para(); return Caja.marcha(); }
       if (editando && q('[data-t]')) return;
       if (q('[data-cerrar-carta]')) { $('.correo').classList.remove('abierta'); return $('.sobre').focus({ preventScroll: true }); }
       if (q('.sobre')) return void $('.correo').classList.add('abierta');
@@ -708,7 +729,7 @@
     addEventListener('touchend', e => { if (!ini) return; const t = e.changedTouches[0], dx = t.clientX - ini[0], dy = t.clientY - ini[1]; ini = null; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) ir(actual + (dx < 0 ? 1 : -1)); }, { passive: true });
     let rueda = 0;
     addEventListener('wheel', e => { if (dlg.open || !$('#candado').hidden || e.ctrlKey || e.target.closest?.('[data-libre]') || Date.now() - rueda < 1100) return; const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (Math.abs(d) < 24) return; rueda = Date.now(); ir(actual + (d > 0 ? 1 : -1)); }, { passive: true });
-    let tR; addEventListener('resize', () => { clearTimeout(tR); tR = setTimeout(() => { $('#sol').classList.add('quieto'); pintaCielo(); pintaFlores(); setTimeout(() => $('#sol').classList.remove('quieto'), 40); }, 120); });
+    let tR; addEventListener('resize', () => { clearTimeout(tR); tR = setTimeout(() => { $('#sol').classList.add('quieto'); pintaCielo(); pintaFlores(); cuentaHojas(); setTimeout(() => $('#sol').classList.remove('quieto'), 40); }, 120); });
     addEventListener('pagehide', () => { if (editando) guardaYa(); });
     eventosMesa();
   }
