@@ -78,7 +78,7 @@
       $('#pista').textContent = o.pista || 'Escribe la palabra secreta.';
       const f = $('form', c), i = $('input', f); i.focus();
       f.onsubmit = async e => {
-        e.preventDefault(); const b = $('button', f), al = $('[role=alert]', f); b.disabled = true; al.textContent = 'Abriendo…';
+        e.preventDefault(); Caja.prende(); const b = $('button', f), al = $('[role=alert]', f); b.disabled = true; al.textContent = 'Abriendo…';
         try { const d = await descifra(o, i.value); clave = i.value; try { sessionStorage.setItem('aly-clave', clave); } catch {} c.hidden = true; ok(d); }
         catch { al.textContent = 'Esa no es. Inténtalo otra vez.'; b.disabled = false; i.select(); }
       };
@@ -117,7 +117,7 @@
   function pintaTodo() {
     document.body.classList.toggle('editando', editando);
     $('#barra').hidden = !editando; $('#volver').hidden = editando || !PUEDE_EDITAR;
-    pintaFotos(); pintaTextos(); pintaFlores(); muestraFlor(florSel); pintaBotellas(); pintaCanciones(); pintaEstrellas(); pintaHojas(); pintaVoz(); pintaCine(); pintaReloj();
+    pintaFotos(); pintaTextos(); pintaFlores(); muestraFlor(florSel); pintaBotellas(); pintaCanciones(); pintaEstrellas(); pintaHojas(); pintaVoz(); pintaCine(); pintaReloj(); fondo();
   }
 
   /* ───────── Escenario, sol y navegación ───────── */
@@ -170,6 +170,7 @@
     document.title = i ? `${HORAS[i].h} · Un día para Aly` : 'Un día para Aly';
     Caja.humor(!!HORAS[i].noche);
     if (HORAS[i].id === 'final') pintaFaroles();
+    if (['mar', 'radio'].includes(HORAS[i].id)) D.canciones.forEach((c, j) => conAudio(j) && baja(c, 'audio/mp4').catch(() => {}));
     if (HORAS[antes].id === 'cine' || HORAS[i].id === 'cine') muestraPeli(peli);
     clearInterval(tReloj); if (HORAS[i].id === 'once') { pintaReloj(); tReloj = setInterval(pintaReloj, 1000); }
   }
@@ -181,7 +182,7 @@
     dlg.innerHTML = `<button type="button" class="cerrar" aria-label="Cerrar" data-cierra>×</button>${html}`;
     if (!dlg.open) dlg.showModal(); return dlg;
   }
-  dlg.addEventListener('close', () => { const f = alCerrar; alCerrar = null; f?.(); dlg.innerHTML = ''; });
+  dlg.addEventListener('close', () => { const f = alCerrar; alCerrar = null; f?.(); dlg.innerHTML = ''; fondo(); });
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-cierra]')) dlg.close(); });
   const adorno = (...p) => `<div class="adorno recorte-s" aria-hidden="true">${p.map(([f, c]) => F.recorte(f, c)).join('')}</div>`;
 
@@ -322,13 +323,13 @@
   function pintaCanciones() {
     const ol = $('.canciones');
     if (editando) {
-      ol.innerHTML = D.canciones.map((c, i) => `<li>${nota}<div class="campos" data-i="${i}"><input data-k="t" placeholder="Canción" aria-label="Nombre de la canción ${i + 1}" value="${esc(c.t)}"><input data-k="a" placeholder="De quién es" aria-label="Artista ${i + 1}" value="${esc(c.a)}"><input data-k="url" type="url" placeholder="Link de YouTube o Spotify" aria-label="Link ${i + 1}" value="${esc(c.url)}"></div></li>`).join('') +
+      ol.innerHTML = D.canciones.map((c, i) => `<li>${nota}<div class="campos" data-i="${i}"><input data-k="t" placeholder="Canción" aria-label="Nombre de la canción ${i + 1}" value="${esc(c.t)}"><input data-k="a" placeholder="De quién es" aria-label="Artista ${i + 1}" value="${esc(c.a)}"><input data-k="url" type="url" placeholder="${c.archivo ? 'Ya tiene su audio. Pega un link si la quieres cambiar' : 'Link de YouTube o Spotify'}" aria-label="Link ${i + 1}" value="${esc(c.url)}"></div></li>`).join('') +
         '<li><button type="button" id="mascancion"><b>Agregar otra canción</b></button></li>';
       $$('.campos input', ol).forEach(x => { x.oninput = () => { D.canciones[x.parentNode.dataset.i][x.dataset.k] = x.value.trim(); cambio(); }; });
       $('#mascancion').onclick = () => { D.canciones.push({ t: '', a: '', url: '' }); cambio(); pintaCanciones(); };
     } else {
-      const l = D.canciones.filter(c => c.t || c.url);
-      ol.innerHTML = l.length ? l.map(c => { const s = `${nota}<span><b>${esc(c.t || 'Canción')}</b><small>${esc(c.a)}</small></span>`; return `<li>${enlace(c.url) ? `<button type="button" data-cancion="${esc(c.url)}">${s}</button>` : s}</li>`; }).join('')
+      const l = D.canciones.filter((c, i) => c.t || c.url || conAudio(i));
+      ol.innerHTML = l.length ? l.map(c => { const s = `${nota}<span><b>${esc(c.t || 'Canción')}</b><small>${esc(c.a)}</small></span>`; const i = D.canciones.indexOf(c); return `<li>${conAudio(i) ? `<button type="button" data-tema="${i}" aria-pressed="false">${s}</button>` : enlace(c.url) ? `<button type="button" data-cancion="${esc(c.url)}">${s}</button>` : s}</li>`; }).join('')
         : '<li class="vacia">Aquí van a ir nuestras canciones. Mientras, la cinta toca una cajita de música.</li>';
     }
   }
@@ -339,30 +340,36 @@
     else { const m = h === 'open.spotify.com' && u.pathname.match(/\/(track|album|playlist|episode)\/(\w+)/); sp = !!m; src = m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}` : ''; }
     if (!src) return void window.open(u.href, '_blank', 'noopener');
     para(); Caja.para();
-    abre('', 'grande'); dlg.append(crea('iframe', { src, className: sp ? 'sp' : '', allow: 'autoplay; encrypted-media; fullscreen', title: 'Canción', referrerPolicy: 'strict-origin-when-cross-origin' }));
+    abre('', 'grande'); dlg.append(crea('iframe', { src, className: sp ? 'sp' : '', allow: 'autoplay; encrypted-media; fullscreen', title: 'Canción', referrerPolicy: 'strict-origin-when-cross-origin' })); fondo();
   }
 
   /* ───────── Cajita de música: melodía propia, sin archivos ───────── */
   const Caja = (() => {
-    let ctx, sale, reloj, sigue = 0, paso = 0, noche = false, dueno = null;
+    let ctx, sale, bus, reloj, sigue = 0, paso = 0, noche = false, dueno = null;
     const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, hz = t => 440 * 2 ** ((N[t[0]] + 12 * (+t[1] + 1) - 69) / 12);
     const mel = 'E5 - G5 C6 - B5 A5 - G5 E5 - - F5 - A5 G5 - E5 D5 - E5 D5 - - E5 - G5 C6 - D6 E6 - C6 A5 - - F5 - A5 G5 - E5 D5 - B4 C5 - -'.split(' ');
     const aco = ['C3 G3 E4', 'A3 E4 C4', 'F3 C4 A3', 'C3 G3 E4', 'F3 C4 A3', 'C3 G3 E4', 'G3 D4 B3', 'G3 D4 B3', 'C3 G3 E4', 'C3 E4 G3', 'A3 C4 E4', 'F3 A3 C4', 'F3 C4 A3', 'C3 G3 E4', 'G3 B3 D4', 'C3 G3 E4'].flatMap(x => x.split(' '));
     const toca = (f, t, v) => [[1, v, 1.7], [3.01, v * .22, .5], [5.4, v * .07, .16]].forEach(([k, g, d]) => {
-      const o = ctx.createOscillator(), a = ctx.createGain(); o.frequency.value = f * k; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .006); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(sale); o.start(t); o.stop(t + d + .05);
+      const o = ctx.createOscillator(), a = ctx.createGain(); o.frequency.value = f * k; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .006); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(bus); o.start(t); o.stop(t + d + .05);
     });
     const tic = () => { while (sigue < ctx.currentTime + .35) { const i = paso % 48, m = mel[i]; if (m !== '-') toca(hz(m), sigue, .2); toca(hz(aco[i]), sigue, .085); sigue += noche ? .4 : .32; paso++; } };
+    const corta = v => { // lo que sonaba se apaga suave y lo nuevo entra por otro canal
+      const t = ctx.currentTime; if (bus) { const b = bus; b.gain.setTargetAtTime(0, t, .09); setTimeout(() => b.disconnect(), 700); }
+      bus = ctx.createGain(); bus.connect(sale); if (v < 1) { bus.gain.setValueAtTime(0, t); bus.gain.setTargetAtTime(v, t, .7); }
+    };
     const prende = () => {
-      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); sale = ctx.createGain(); sale.gain.value = .8; const e = ctx.createDelay(), r = ctx.createGain(); e.delayTime.value = .27; r.gain.value = .28; sale.connect(ctx.destination); sale.connect(e); e.connect(r); r.connect(e); r.connect(ctx.destination); }
-      ctx.resume();
+      try { if (navigator.audioSession && !editando) navigator.audioSession.type = 'playback'; } catch {} // iPhone: que suene aunque esté en silencio
+      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.onstatechange = refleja; sale = ctx.createGain(); sale.gain.value = .8; const e = ctx.createDelay(), r = ctx.createGain(); e.delayTime.value = .27; r.gain.value = .28; sale.connect(ctx.destination); sale.connect(e); e.connect(r); r.connect(e); r.connect(ctx.destination); corta(1); }
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
     };
     const ACORDES = ['G2 B2 D3 G3 B3 G4', 'D3 A3 D4 F4', 'E2 B2 E3 G3 B3 E4', 'C3 E3 G3 C4 E4'].map(a => a.split(' ')); let acorde = 0;
-    const refleja = () => { $('#musica').setAttribute('aria-pressed', dueno === 'fondo'); };
+    const suenaYa = () => dueno === 'fondo' && ctx?.state === 'running', refleja = () => { $('#musica').setAttribute('aria-pressed', suenaYa() || tema >= 0 || suena); };
     return {
       empieza(q) {
-        prende(); clearInterval(reloj); sigue = ctx.currentTime + .08; reloj = setInterval(tic, 110); dueno = q; refleja();
+        prende(); clearInterval(reloj); corta(q === 'fondo' ? .8 : 1); sigue = ctx.currentTime + .08; reloj = setInterval(tic, 110); dueno = q; refleja();
       },
-      para() { clearInterval(reloj); dueno = null; ctx?.suspend(); refleja(); },
+      para() { clearInterval(reloj); dueno = null; if (ctx) corta(1); refleja(); },
+      duerme() { ctx?.suspend(); }, prende, refleja, get suenaYa() { return suenaYa(); },
       rasguea() {
         prende(); const t = ctx.currentTime + .03;
         ACORDES[acorde++ % 4].forEach((n, i) => {
@@ -373,7 +380,7 @@
       },
       // La marcha nupcial de Wagner (1850), en cajita de música
       marcha() {
-        prende(); const t = ctx.currentTime + .05, B = .5;
+        prende(); corta(1); const t = ctx.currentTime + .05, B = .5;
         'G4 0 C5 1 C5 1.75 C5 2 G4 4 D5 5 B4 5.75 C5 6 G4 8 C5 9 F5 9.75 F5 10 E5 11 D5 11.75 C5 12 B4 13 C5 13.75 D5 14'.match(/\S+ \S+/g).forEach(x => { const [n, k] = x.split(' '); toca(hz(n), t + k * B, .2); });
         'C3 1 G3 2 E4 2 C3 5 G3 6 E4 6 F3 9 A3 10 C4 10 C3 12 G3 13 G3 14 B3 14'.match(/\S+ \S+/g).forEach(x => { const [n, k] = x.split(' '); toca(hz(n), t + k * B, .085); });
       },
@@ -382,29 +389,55 @@
   })();
 
   /* ───────── La cinta: voz grabada o cajita ───────── */
-  const audio = new Audio(); let suena = false, graba = null;
+  const audio = new Audio(), disco = new Audio(); let suena = false, graba = null, tema = -1, espera = -1, ultimo = -1;
+  disco.preload = 'auto';
+  const conAudio = i => !!D.canciones[i]?.archivo && !enlace(D.canciones[i].url);
+
+  /* La música de la página suena siempre, menos cuando hay algo más que oír. Al terminar eso, vuelve sola. */
+  let quiere = true, listo = false, hastaMarcha = 0;
+  const peliCorre = () => { const v = $('.proyecta video'); return !!v && !v.paused && !v.ended; };
+  const toca = () => quiere && listo && !editando && !document.hidden && !suena && tema < 0 && !graba && !peliCorre() && !$('iframe', dlg) && Date.now() >= hastaMarcha;
+  function fondo() { if (toca()) Caja.dueno === 'fondo' ? Caja.prende() : Caja.empieza('fondo'); else if (Caja.dueno === 'fondo') Caja.para(); Caja.refleja(); }
+
+  async function tocaTema(i) {
+    if (tema === i || espera === i) { para(); return fondo(); }
+    para(); espera = i; pintaVoz();
+    try {
+      const src = await baja(D.canciones[i], 'audio/mp4'); if (espera !== i) return;
+      if (disco.src !== src) disco.src = src; tema = ultimo = i; espera = -1; hastaMarcha = 0; Caja.para(); pintaVoz(); await disco.play();
+    } catch (e) {
+      if (tema !== i && espera !== i) return; tema = espera = -1; pintaVoz(); fondo();
+      avisa(e?.name === 'NotAllowedError' ? 'Ya está lista. Tócala otra vez.' : 'Esa canción no cargó. Revisa tu internet y tócala otra vez.');
+    }
+  }
+  disco.onended = () => { const s = D.canciones.findIndex((_, j) => j > tema && conAudio(j)); if (s > 0) return tocaTema(s); tema = ultimo = -1; pintaVoz(); fondo(); };
+  disco.onpause = () => { if (tema >= 0 && disco.paused && !disco.ended) { tema = -1; pintaVoz(); fondo(); } };
+  disco.ontimeupdate = () => { if (tema < 0 || !disco.duration) return; $('#tiempo').textContent = `${reloj(disco.currentTime)} de ${reloj(disco.duration)}`; $(`[data-tema="${tema}"]`)?.style.setProperty('--p', disco.currentTime / disco.duration); };
   const reloj = s => `${s / 60 | 0}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function pintaVoz() {
     const hay = !!D.medios.voz; if (hay && audio.dataset.src !== D.medios.voz.src.slice(-60)) { audio.src = D.medios.voz.src; audio.dataset.src = D.medios.voz.src.slice(-60); }
-    $('#quitarvoz').disabled = !hay; $('.radio').classList.toggle('sonando', suena || !!graba); $('#play').textContent = suena ? 'Pausar' : 'Escuchar';
+    $('#quitarvoz').disabled = !hay; $('.radio').classList.toggle('sonando', suena || !!graba || tema >= 0); $('#play').textContent = suena || tema >= 0 ? 'Pausar' : 'Escuchar';
+    $$('[data-tema]').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.tema === tema); b.classList.toggle('cargando', +b.dataset.tema === espera); }); Caja.refleja();
     $('#grabar').textContent = graba ? 'Terminar' : hay ? 'Grabar de nuevo' : 'Grabar mi voz';
-    if (!suena && !graba) $('#tiempo').textContent = editando ? hay ? 'Ya tiene tu audio.' : 'Sin audio, suena una cajita de música.' : '';
+    if (!suena && !graba && tema < 0) $('#tiempo').textContent = editando ? hay ? 'Ya tiene tu audio.' : D.canciones.some((_, i) => conAudio(i)) ? 'Sin tu voz, la cinta toca las canciones.' : 'Sin audio, suena una cajita de música.' : espera >= 0 ? 'Poniendo la cinta…' : '';
   }
-  function para() { suena = false; audio.pause(); if (Caja.dueno === 'cinta') Caja.para(); pintaVoz(); }
+  function para() { suena = false; tema = espera = -1; audio.pause(); disco.pause(); if (Caja.dueno === 'cinta') Caja.para(); pintaVoz(); }
   async function play() {
-    if (suena) return para();
+    if (suena || tema >= 0 || espera >= 0) { para(); return fondo(); }
     if (graba) return;
-    Caja.para(); suena = true;
-    if (D.medios.voz) try { await audio.play(); } catch { suena = false; avisa('Este navegador no pudo reproducir el audio.'); } else Caja.empieza('cinta');
+    const i = conAudio(ultimo) ? ultimo : D.canciones.findIndex((_, j) => conAudio(j)); if (!D.medios.voz && i >= 0) return tocaTema(i);
+    Caja.para(); hastaMarcha = 0; suena = true;
+    if (D.medios.voz) try { await audio.play(); } catch { suena = false; fondo(); avisa('Este navegador no pudo reproducir el audio.'); } else Caja.empieza('cinta');
     pintaVoz();
   }
-  audio.onended = () => { suena = false; pintaVoz(); };
+  audio.onended = () => { suena = false; pintaVoz(); fondo(); };
   audio.ontimeupdate = () => { if (suena) $('#tiempo').textContent = reloj(audio.currentTime); };
   const aData = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
   async function grabar() {
     if (graba) return graba.stop();
     para(); Caja.para();
     try {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch {}
       const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
       const tipo = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported(t));
       const g = new MediaRecorder(mic, { mimeType: tipo, audioBitsPerSecond: 64000 }), partes = [], t0 = Date.now();
@@ -440,13 +473,15 @@
   let peli = 0; const bajados = new Map();
   const hayVideo = i => !!(i >= 0 && (D.medios['video' + i] || D.videos[i]?.archivo));
   function fuente(i) {
-    const m = D.medios['video' + i], v = D.videos[i]; if (m) return Promise.resolve(m.src);
+    const m = D.medios['video' + i]; return m ? Promise.resolve(m.src) : baja(D.videos[i], 'video/mp4');
+  }
+  function baja(v, type) {
     if (!/^[\w-]+(\/[\w-]+)*\.bin$/.test(v?.archivo || '')) return Promise.reject();
     if (!bajados.has(v.archivo)) {
       const q = (async () => {
         const r = await fetch(v.archivo); if (!r.ok) throw 0;
         const k = await crypto.subtle.importKey('raw', deB64(v.k), 'AES-GCM', false, ['decrypt']);
-        return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(v.iv) }, k, await r.arrayBuffer())], { type: 'video/mp4' }));
+        return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(v.iv) }, k, await r.arrayBuffer())], { type }));
       })();
       q.catch(() => bajados.delete(v.archivo)); bajados.set(v.archivo, q);
     }
@@ -472,8 +507,9 @@
     b.classList.add('cargando');
     fuente(i).then(src => {
       if (!b.isConnected) return; const t = crea('video', { src, playsInline: true, preload: 'auto' }); marco.insertBefore(t, b); b.disabled = false; b.classList.remove('cargando');
-      b.onclick = () => { para(); Caja.para(); t.controls = true; marco.classList.add('corre'); t.play().catch(() => { marco.classList.remove('corre'); avisa('No se pudo reproducir. Toca otra vez.'); }); };
-      t.onended = () => { marco.classList.remove('corre'); t.controls = false; t.currentTime = 0; };
+      t.onplay = t.onpause = fondo;
+      b.onclick = () => { para(); Caja.para(); hastaMarcha = 0; t.controls = true; marco.classList.add('corre'); t.play().catch(() => { marco.classList.remove('corre'); avisa('No se pudo reproducir. Toca otra vez.'); }); };
+      t.onended = () => { marco.classList.remove('corre'); t.controls = false; t.currentTime = 0; fondo(); };
     }).catch(() => { if (b.isConnected) { b.classList.remove('cargando'); avisa('Ese video no cargó. Revisa tu internet y elige el boleto otra vez.'); } });
   }
   async function cuadroDe(src) {
@@ -685,7 +721,7 @@
       if (!editando && (b = q('.item[role=button]'))) return verImagen($('img', b).src);
       if (b = q('[data-pasa]')) return pasaHojas(+b.dataset.pasa);
       if (q('#tanda')) return $$('.cuerdas').forEach(c => c.classList.toggle('fuera'));
-      if (q('.piano')) { b = q('.piano'); b.classList.remove('suena'); b.offsetWidth; b.classList.add('suena'); para(); Caja.para(); return Caja.marcha(); }
+      if (q('.piano')) { b = q('.piano'); b.classList.remove('suena'); b.offsetWidth; b.classList.add('suena'); para(); hastaMarcha = Date.now() + 8900; fondo(); Caja.marcha(); setTimeout(fondo, 8950); return; }
       if (editando && q('[data-t]')) return;
       if (q('[data-cerrar-carta]')) { $('.correo').classList.remove('abierta'); return $('.sobre').focus({ preventScroll: true }); }
       if (q('.sobre')) return void $('.correo').classList.add('abierta');
@@ -707,7 +743,8 @@
       if (q('#grabar')) return void grabar();
       if (q('#subirvoz')) return void subeVoz();
       if (q('#quitarvoz')) { para(); audio.removeAttribute('src'); delete audio.dataset.src; ponMedio('voz', null); return pintaVoz(); }
-      if (q('#musica')) { if (Caja.dueno === 'fondo') Caja.para(); else { para(); Caja.empieza('fondo'); } return; }
+      if (b = q('[data-tema]')) return void tocaTema(+b.dataset.tema);
+      if (q('#musica')) { if (Caja.suenaYa || tema >= 0 || suena) { quiere = false; para(); } else quiere = true; return fondo(); }
       if (q('#ver')) { document.activeElement?.blur(); terminaMesa(); editando = false; $('.correo').classList.remove('abierta'); $$('.ventana').forEach(v => v.classList.remove('abierta')); florSel = -1; return pintaTodo(); }
       if (q('#volver')) { editando = true; abreVentanas(); return pintaTodo(); }
       if (q('#publicar')) return dialogoPublicar();
@@ -730,6 +767,9 @@
     let rueda = 0;
     addEventListener('wheel', e => { if (dlg.open || !$('#candado').hidden || e.ctrlKey || e.target.closest?.('[data-libre]') || Date.now() - rueda < 1100) return; const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (Math.abs(d) < 24) return; rueda = Date.now(); ir(actual + (d > 0 ? 1 : -1)); }, { passive: true });
     let tR; addEventListener('resize', () => { clearTimeout(tR); tR = setTimeout(() => { $('#sol').classList.add('quieto'); pintaCielo(); pintaFlores(); cuentaHojas(); setTimeout(() => $('#sol').classList.remove('quieto'), 40); }, 120); });
+    // Si el navegador no dejó sonar al abrir, el primer toque en cualquier parte la enciende.
+    for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, e => { if (!e.target.closest?.('#musica') && toca()) Caja.prende(); }, true);
+    document.addEventListener('visibilitychange', () => { fondo(); if (document.hidden) Caja.duerme(); });
     addEventListener('pagehide', () => { if (editando) guardaYa(); });
     eventosMesa();
   }
@@ -746,6 +786,6 @@
     if (PUEDE_EDITAR && mejor && mejor === pub) for (const [k, m] of Object.entries(D.medios)) DB.pon('m:' + k, m).catch(() => {});
     if (editando) abreVentanas();
     const i = HORAS.findIndex(h => '#' + h.id === location.hash); actual = Math.max(0, i);
-    pintaTodo(); setTimeout(() => ir(actual, true), 60);
+    pintaTodo(); setTimeout(() => ir(actual, true), 60); listo = true; fondo();
   })();
 })();

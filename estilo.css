@@ -623,3 +623,10 @@ body:not(.editando) .suya:not(:has(.con-foto)){display:none}
   .mesa{top:19vh}.hoja{width:min(84vw,41vh)}
   #e-mesa .tit{right:25vw}#e-mesa .tit p{font-size:.92rem;margin-top:.3rem;white-space:nowrap}
 }
+
+/* Las canciones de la cinta */
+.canciones li:has([data-tema]){padding:0}
+.canciones [data-tema]{position:relative;padding:.8rem 1.1rem;cursor:pointer}
+[data-tema]::after{content:"";position:absolute;left:0;bottom:0;height:6px;width:100%;background:var(--bermellon);transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .3s linear}
+[data-tema][aria-pressed=true] svg{animation:flota .5s ease-in-out infinite alternate}
+[data-tema].cargando svg{animation:gira 1s linear infinite}
