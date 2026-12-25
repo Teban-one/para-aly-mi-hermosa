@@ -99,7 +99,7 @@
   const caraSol = noche => `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M-23,-6Q-15,3 -7,-6M7,-6Q15,3 23,-6" fill="none" stroke="${C.tinta}" stroke-width="3.6" stroke-linecap="round"/><path d="M-12,14Q0,26 12,14Q0,19 -12,14Z" fill="${noche ? C.magenta : C.tinta}"/><circle cx="-27" cy="9" r="6.5" fill="${C.coral}" opacity=".8"/><circle cx="27" cy="9" r="6.5" fill="${C.coral}" opacity=".8"/><path d="M-1,-2Q4,6 -1,8" fill="none" stroke="${C.tinta}" stroke-width="2.6" stroke-linecap="round"/></svg>`;
   function pintaFoto(el) {
     const m = D.medios[el.dataset.foto], sol = el.classList.contains('disco');
-    el.classList.toggle('con-foto', !!m);
+    el.classList.toggle('con-foto', !!m); el.classList.toggle('bn', !!m?.bn);
     if (m) {
       const img = crea('img', { src: m.src, alt: D.textos['pie:' + el.dataset.foto] || D.textos[el.dataset.foto] || 'Foto', draggable: false });
       img.style.objectPosition = `${m.x ?? 50}% ${m.y ?? 50}%`; el.replaceChildren(img);
@@ -117,7 +117,7 @@
   function pintaTodo() {
     document.body.classList.toggle('editando', editando);
     $('#barra').hidden = !editando; $('#volver').hidden = editando || !PUEDE_EDITAR;
-    pintaFotos(); pintaTextos(); pintaFlores(); muestraFlor(florSel); pintaBotellas(); pintaCanciones(); pintaEstrellas(); pintaHojas(); pintaVoz();
+    pintaFotos(); pintaTextos(); pintaFlores(); muestraFlor(florSel); pintaBotellas(); pintaCanciones(); pintaEstrellas(); pintaHojas(); pintaVoz(); pintaCine(); pintaReloj();
   }
 
   /* ───────── Escenario, sol y navegación ───────── */
@@ -125,6 +125,7 @@
     $('#escenario').innerHTML = HORAS.map((h, i) => `<section class="escena" id="e-${h.id}" aria-label="${h.h}, ${h.nombre}" style="--tinta:${C[h.tinta]}" ${i ? 'inert' : ''}>${h.html()}</section>`).join('');
     $('#cielo').innerHTML = [0, 1, 2, 3].map(i => { const d = F.blob(200 + i, 11 + i, 1000, .11); return `<g><path class="sombra" d="${d}" transform="scale(1.022)"/><path class="aro" d="${d}"/></g>`; }).join('');
     $('.rayos').innerHTML = `<svg viewBox="-50 -50 100 100"><path d="${F.flor(12, 16, 35, 49, .42)}"/></svg>`;
+    $('#sol').insertAdjacentHTML('beforeend', `<div class="corona" aria-hidden="true">${M.corona}</div>`);
     const flecha = d => `<svg viewBox="0 0 40 30" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
     $('#horas').innerHTML = `<button type="button" class="paso" data-paso="-1" aria-label="Hora anterior">${flecha('M2,15L18,2 17,11 38,10 37,20 17,20 19,28Z')}</button>` +
       HORAS.map((h, i) => `<button type="button" class="hora" data-ir="${i}" aria-label="${h.h} ${h.m}, ${h.nombre}" title="${h.nombre}"><span>${h.h}</span></button>`).join('') +
@@ -169,6 +170,8 @@
     document.title = i ? `${HORAS[i].h} · Un día para Aly` : 'Un día para Aly';
     Caja.humor(!!HORAS[i].noche);
     if (HORAS[i].id === 'final') pintaFaroles();
+    if (HORAS[antes].id === 'cine' || HORAS[i].id === 'cine') muestraPeli(peli);
+    clearInterval(tReloj); if (HORAS[i].id === 'once') { pintaReloj(); tReloj = setInterval(pintaReloj, 1000); }
   }
 
   /* ───────── Diálogos ───────── */
@@ -199,7 +202,9 @@
       const im = new Image(); im.src = url; await im.decode();
       const k = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
       const c = crea('canvas', { width: w, height: h }), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
-      return { src: c.toDataURL('image/jpeg', .82), x: 50, y: 50, p: +(w / h).toFixed(4) };
+      const mini = crea('canvas', { width: 24, height: 24 }).getContext('2d'); mini.drawImage(c, 0, 0, 24, 24); const q = mini.getImageData(0, 0, 24, 24).data; let color = 0;
+      for (let i = 0; i < q.length; i += 4) color += Math.max(q[i], q[i + 1], q[i + 2]) - Math.min(q[i], q[i + 1], q[i + 2]);
+      return { src: c.toDataURL('image/jpeg', .82), x: 50, y: 50, p: +(w / h).toFixed(4), bn: color / 576 < 7 };
     } finally { URL.revokeObjectURL(url); }
   }
   async function cargaFotos(files, slots) {
@@ -239,9 +244,10 @@
 
   /* ───────── Jardín ───────── */
   let florSel = -1;
+  const rosa = i => `<path d="${F.flor(i + 300, 5, 37, 49, .75)}" fill="#F9AFC6"/><path d="${F.flor(i + 310, 5, 27, 36, .75)}" fill="${C.rosa}" transform="rotate(34)"/><path d="${F.flor(i + 320, 4, 16, 24, .75)}" fill="#E8628F"/><path d="M-3,3Q-9,-6 1,-9Q13,-10 12,2Q10,15 -4,13Q-18,9 -15,-6" fill="none" stroke="#A8285A" stroke-width="3" stroke-linecap="round"/>`;
   function lugarFlor(i, total) {
     const filas = celular.matches ? (total > 15 ? 5 : 4) : 3, f = i % filas, enFila = Math.ceil((total - f) / filas), k = Math.floor(i / filas), z = F.azar(i * 31 + 7);
-    const x = (k + ([.62, .12, .37, .87, .25][f] ?? .5) + (z() - .5) * .16) / enFila * 90 + 4;
+    const x = (k + ([.62, .12, .37, .87, .25][f] ?? .5) + (z() - .5) * .16) / enFila * (celular.matches ? f > 1 ? 56 : 90 : 68) + (celular.matches ? f > 1 ? 42 : 4 : 29);
     const base = celular.matches ? 33 - f * (24 / (filas - 1)) : 28 - f * 9.5, t = celular.matches ? .62 + f * .07 : .78 + f * .14;
     return { x, base, t, z };
   }
@@ -249,7 +255,7 @@
     const col = [C.bermellon, C.crema, C.rosa, C.amarillo, C.magenta, C.cobalto, C.coral, C.lila], n = D.flores.length;
     $('#flores').innerHTML = D.flores.map((_, i) => {
       const { x, base, t, z } = lugarFlor(i, n), p = 5 + (i * 3 % 7), c = col[i % col.length], c2 = col[(i + 3) % col.length], w = (celular.matches ? 13.5 : 16) * t, a = w * (1.35 + z() * .35);
-      return `<button type="button" class="flor toca" data-flor="${i}" aria-label="Flor ${i + 1}" style="left:${x.toFixed(1)}%;bottom:${base.toFixed(1)}vh;--w:${w.toFixed(1)}vh;--a:${a.toFixed(1)}vh;--n:${i};z-index:${i % 5}"><svg class="tallo" viewBox="-40 -100 80 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-3,2Q4,-50 -2,-100L3,-100Q9,-50 4,2Z" fill="#0F5A33"/><path d="M1,-20Q-30,-24 -34,-46Q-8,-44 2,-26Q14,-52 36,-52Q30,-26 3,-16Z" fill="${i % 2 ? '#0F5A33' : '#14743F'}"/></svg><svg class="cabeza" viewBox="-50 -50 100 100" aria-hidden="true"><path d="${F.flor(i + 300, p, 17 + p, 48, .55)}" fill="${c}"/><path d="${F.flor(i + 400, 5 + i % 4, 10, 22, .5)}" fill="${c2}"/><path d="${F.blob(i + 500, 7, 8, .3)}" fill="${C.ocre}"/></svg></button>`;
+      return `<button type="button" class="flor toca" data-flor="${i}" aria-label="Flor ${i + 1}" style="left:${x.toFixed(1)}%;bottom:${base.toFixed(1)}vh;--w:${w.toFixed(1)}vh;--a:${a.toFixed(1)}vh;--n:${i};z-index:${i % 5}"><svg class="tallo" viewBox="-40 -100 80 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-3,2Q4,-50 -2,-100L3,-100Q9,-50 4,2Z" fill="#0F5A33"/><path d="M1,-20Q-30,-24 -34,-46Q-8,-44 2,-26Q14,-52 36,-52Q30,-26 3,-16Z" fill="${i % 2 ? '#0F5A33' : '#14743F'}"/></svg><svg class="cabeza" viewBox="-50 -50 100 100" aria-hidden="true">${i % 3 ? `<path d="${F.flor(i + 300, p, 17 + p, 48, .55)}" fill="${c}"/><path d="${F.flor(i + 400, 5 + i % 4, 10, 22, .5)}" fill="${c2}"/><path d="${F.blob(i + 500, 7, 8, .3)}" fill="${C.ocre}"/>` : rosa(i)}</svg></button>`;
     }).join('');
   }
   function muestraFlor(i) {
@@ -301,7 +307,8 @@
       $('#sf', dlg).onclick = async () => { const f = await eligeArchivo('image/*'); if (f[0] && await cargaFotos(f, [slot])) { pintaEstrellas(); abreEstrella(i); avisa('Foto puesta.'); } };
     } else {
       if (!llena(i)) return;
-      abre(`<div class="caja">${adorno(['estrella', C.ocre], ['luna', C.cobalto], ['estrella', C.magenta])}<p class="fecha"></p><h3></h3><p class="mensaje"></p></div>`);
+      abre(`<div class="caja">${adorno(['estrella', C.ocre], ['luna', C.cobalto], ['estrella', C.magenta])}<p class="fecha"></p><h3></h3><p class="mensaje"></p>${hayVideo(e.video) ? '<div class="botones"><button type="button" class="papel-btn chico" id="verpeli">Ver el video</button></div>' : ''}</div>`);
+      if ($('#verpeli', dlg)) $('#verpeli', dlg).onclick = () => { dlg.close(); peli = e.video; ir(HORAS.findIndex(h => h.id === 'cine')); };
       const m = D.medios[slot]; if (m) { $('.adorno', dlg).replaceWith(crea('img', { src: m.src, alt: e.titulo, style: 'max-width:100%;max-height:44dvh;margin-right:2.6rem' })); }
       $('.fecha', dlg).textContent = e.fecha; $('h3', dlg).textContent = e.titulo; $('.mensaje', dlg).textContent = e.texto;
       if (!e.fecha) $('.fecha', dlg).remove(); if (!e.titulo) $('h3', dlg).remove(); if (!e.texto) $('.mensaje', dlg).remove();
@@ -343,13 +350,25 @@
       const o = ctx.createOscillator(), a = ctx.createGain(); o.frequency.value = f * k; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .006); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(sale); o.start(t); o.stop(t + d + .05);
     });
     const tic = () => { while (sigue < ctx.currentTime + .35) { const i = paso % 48, m = mel[i]; if (m !== '-') toca(hz(m), sigue, .2); toca(hz(aco[i]), sigue, .085); sigue += noche ? .4 : .32; paso++; } };
+    const prende = () => {
+      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); sale = ctx.createGain(); sale.gain.value = .8; const e = ctx.createDelay(), r = ctx.createGain(); e.delayTime.value = .27; r.gain.value = .28; sale.connect(ctx.destination); sale.connect(e); e.connect(r); r.connect(e); r.connect(ctx.destination); }
+      ctx.resume();
+    };
+    const ACORDES = ['G2 B2 D3 G3 B3 G4', 'D3 A3 D4 F4', 'E2 B2 E3 G3 B3 E4', 'C3 E3 G3 C4 E4'].map(a => a.split(' ')); let acorde = 0;
     const refleja = () => { $('#musica').setAttribute('aria-pressed', dueno === 'fondo'); };
     return {
       empieza(q) {
-        if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); sale = ctx.createGain(); sale.gain.value = .8; const e = ctx.createDelay(), r = ctx.createGain(); e.delayTime.value = .27; r.gain.value = .28; sale.connect(ctx.destination); sale.connect(e); e.connect(r); r.connect(e); r.connect(ctx.destination); }
-        ctx.resume(); clearInterval(reloj); sigue = ctx.currentTime + .08; reloj = setInterval(tic, 110); dueno = q; refleja();
+        prende(); clearInterval(reloj); sigue = ctx.currentTime + .08; reloj = setInterval(tic, 110); dueno = q; refleja();
       },
       para() { clearInterval(reloj); dueno = null; ctx?.suspend(); refleja(); },
+      rasguea() {
+        prende(); const t = ctx.currentTime + .03;
+        ACORDES[acorde++ % 4].forEach((n, i) => {
+          const f = hz(n) * (n === 'F4' ? 2 ** (1 / 12) : 1), o = ctx.createOscillator(), a = ctx.createGain(), l = ctx.createBiquadFilter(), t0 = t + i * .045; o.type = 'sawtooth'; o.frequency.value = f;
+          l.type = 'lowpass'; l.frequency.setValueAtTime(f * 7, t0); l.frequency.exponentialRampToValueAtTime(f * 1.5, t0 + .5); a.gain.setValueAtTime(0, t0); a.gain.linearRampToValueAtTime(.11, t0 + .005); a.gain.exponentialRampToValueAtTime(.0001, t0 + 1.9);
+          o.connect(l).connect(a).connect(sale); o.start(t0); o.stop(t0 + 2);
+        });
+      },
       humor(n) { noche = n; }, get dueno() { return dueno; }
     };
   })();
@@ -392,6 +411,95 @@
     if (f.size > 8e6) return avisa('Ese audio pesa más de 8 MB. Prueba con uno más corto.');
     if (!f.type.startsWith('audio/')) return avisa('Ese archivo no parece un audio.');
     para(); await ponMedio('voz', { src: await aData(f) }); pintaVoz(); avisa('Audio puesto en la cinta.');
+  }
+
+  /* ───────── La pareja de papel ───────── */
+  let frase = 0, tGlobo;
+  function saluda(b) {
+    if (editando) {
+      abre('<div class="caja"><h3>Lo que dicen los muñecos</h3><label>Una frase en cada renglón <textarea id="fr"></textarea></label><p class="nota">Salen en orden, una cada vez que ella los toca.</p><div class="botones"><button type="button" class="papel-btn chico" data-cierra>Listo</button></div></div>');
+      const t = $('#fr', dlg); t.value = D.frases.join('\n'); t.oninput = () => { D.frases = t.value.split('\n').map(x => x.trim()).filter(Boolean); cambio(); }; return;
+    }
+    const g = $('.globo', b), r = b.getBoundingClientRect(); $$('.habla').forEach(x => x !== b && x.classList.remove('habla'));
+    papelitos(r.left + r.width / 2, r.top + r.height * .3, ['corazon'], [C.bermellon, C.azul, '#8B44C9'], 9);
+    b.classList.remove('brinca'); b.offsetWidth; b.classList.add('brinca');
+    if (!D.frases.length) return; g.textContent = D.frases[frase++ % D.frases.length]; g.style.setProperty('--dx', '0px'); b.classList.add('habla');
+    const w = g.offsetWidth, c = r.left + r.width / 2; g.style.setProperty('--dx', Math.max(10 - (c - w / 2), 0) + Math.min(innerWidth - 10 - (c + w / 2), 0) + 'px');
+    clearTimeout(tGlobo); tGlobo = setTimeout(() => b.classList.remove('habla'), 3600);
+  }
+
+  /* ───────── El cine: cada video va cifrado en su propio archivo y se baja solo al elegirlo ───────── */
+  let peli = 0; const bajados = new Map();
+  const hayVideo = i => !!(i >= 0 && (D.medios['video' + i] || D.videos[i]?.archivo));
+  function fuente(i) {
+    const m = D.medios['video' + i], v = D.videos[i]; if (m) return Promise.resolve(m.src);
+    if (!/^[\w-]+(\/[\w-]+)*\.bin$/.test(v?.archivo || '')) return Promise.reject();
+    if (!bajados.has(v.archivo)) {
+      const q = (async () => {
+        const r = await fetch(v.archivo); if (!r.ok) throw 0;
+        const k = await crypto.subtle.importKey('raw', deB64(v.k), 'AES-GCM', false, ['decrypt']);
+        return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(v.iv) }, k, await r.arrayBuffer())], { type: 'video/mp4' }));
+      })();
+      q.catch(() => bajados.delete(v.archivo)); bajados.set(v.archivo, q);
+    }
+    return bajados.get(v.archivo);
+  }
+  function pintaCine() {
+    const b = $('.boletos');
+    b.innerHTML = D.videos.map((v, i) => editando || hayVideo(i) ? `<button type="button" class="boleto" data-video="${i}"><small>${esc(v.fecha || 'Sin fecha')}</small><b>${esc(v.titulo || 'Video ' + (i + 1))}</b></button>` : '').join('') + (editando ? '<button type="button" class="boleto" id="masvideo"><small>Uno más</small><b>Agregar video</b></button>' : '');
+    if (!editando && !hayVideo(peli)) peli = Math.max(0, D.videos.findIndex((_, i) => hayVideo(i)));
+    muestraPeli(peli);
+  }
+  function muestraPeli(i) {
+    peli = i; const c = $('.proyecta'), v = D.videos[i], m = D.medios['cine' + i], hay = hayVideo(i); $('video', c)?.pause();
+    $$('.boleto[data-video]').forEach(b => { const si = +b.dataset.video === i; b.setAttribute('aria-pressed', si); if (si && HORAS[actual].id === 'cine') { const p = b.parentNode; p.scrollTo({ left: b.offsetLeft - p.offsetLeft - (p.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } });
+    c.className = 'proyecta' + ((v?.p || .56) > 1 ? ' ancho' : ''); c.replaceChildren();
+    if (!v || !hay && !editando) return c.append(crea('p', { className: 'rotulo', textContent: 'La función todavía no empieza.' }));
+    if (m) c.append(crea('img', { className: 'fondo', src: m.src, alt: '' }));
+    const marco = crea('div', { className: 'marco-v' }); marco.style.setProperty('--p', v.p || .5625); if (m) marco.append(crea('img', { src: m.src, alt: '' }));
+    const rot = crea('div', { className: 'rotulo' }, crea('small', { textContent: v.fecha || '' }), crea('h3', { textContent: v.titulo || '' }), crea('p', { textContent: v.texto || '' })); c.append(marco, rot);
+    if (!hay) return;
+    const b = crea('button', { type: 'button', className: 'play-v', disabled: true, innerHTML: '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M20,12L50,31 19,49Z" fill="currentColor"/></svg>' }); b.setAttribute('aria-label', 'Reproducir ' + (v.titulo || 'el video')); marco.append(b);
+    if (HORAS[actual].id !== 'cine') return;
+    b.classList.add('cargando');
+    fuente(i).then(src => {
+      if (!b.isConnected) return; const t = crea('video', { src, playsInline: true, preload: 'auto' }); marco.insertBefore(t, b); b.disabled = false; b.classList.remove('cargando');
+      b.onclick = () => { para(); Caja.para(); t.controls = true; marco.classList.add('corre'); t.play().catch(() => { marco.classList.remove('corre'); avisa('No se pudo reproducir. Toca otra vez.'); }); };
+      t.onended = () => { marco.classList.remove('corre'); t.controls = false; t.currentTime = 0; };
+    }).catch(() => { if (b.isConnected) { b.classList.remove('cargando'); avisa('Ese video no cargó. Revisa tu internet y elige el boleto otra vez.'); } });
+  }
+  async function cuadroDe(src) {
+    const v = crea('video', { muted: true, playsInline: true, preload: 'auto', src });
+    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 15000); });
+    await new Promise(ok => { v.onseeked = ok; v.currentTime = Math.min(1.5, v.duration / 3 || 0); setTimeout(ok, 4000); });
+    const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)), c = crea('canvas', { width: Math.round(v.videoWidth * k), height: Math.round(v.videoHeight * k) }); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    return { src: c.toDataURL('image/jpeg', .8), p: +(v.videoWidth / v.videoHeight).toFixed(4) };
+  }
+  function editaVideo() {
+    const i = peli, v = D.videos[i]; if (!v) return;
+    abre(`<div class="caja"><h3>Película ${i + 1}</h3><label>Fecha <input id="v1" maxlength="40"></label><label>Título <input id="v2" maxlength="50"></label><label>Qué se ve <textarea id="v3" maxlength="220"></textarea></label><div class="botones"><button type="button" class="papel-btn chico" data-cierra>Listo</button><button type="button" class="papel-btn chico claro claro-borde" id="vf">${hayVideo(i) ? 'Cambiar video' : 'Elegir video'}</button><button type="button" class="papel-btn chico claro claro-borde" id="vq">Quitar</button></div><p class="nota">Que sea MP4 y pese menos de 8 MB.</p></div>`, '', pintaCine);
+    [['#v1', 'fecha'], ['#v2', 'titulo'], ['#v3', 'texto']].forEach(([q, k]) => { const x = $(q, dlg); x.value = v[k] || ''; x.oninput = () => { v[k] = x.value; cambio(); }; });
+    $('#vq', dlg).onclick = () => { ponMedio('video' + i, null); ponMedio('cine' + i, null); for (const k of ['archivo', 'k', 'iv']) delete v[k]; cambio(); dlg.close(); };
+    $('#vf', dlg).onclick = async () => {
+      const [f] = await eligeArchivo('video/*'); if (!f) return; if (f.size > 8e6) return avisa('Ese video pesa más de 8 MB. Recórtalo o mándatelo por WhatsApp para que pese menos.');
+      try { const src = await aData(f), q = await cuadroDe(src); v.p = q.p; await ponMedio('video' + i, { src }); await ponMedio('cine' + i, { src: q.src, x: 50, y: 50 }); dlg.close(); avisa('Video puesto.'); } catch { avisa('Este navegador no pudo leer ese video. Prueba con un MP4.'); }
+    };
+  }
+
+  /* ───────── La llamada de las 11:11 ───────── */
+  let tReloj, cuelga = 0; const dia = t => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(t || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+  function pintaReloj() {
+    const ini = dia(D.fechas.inicio), v = dia(D.fechas.vuelta) || ini, hoy = new Date(), c = $('.reloj'), dos = n => String(n).padStart(2, '0'), dias = d => Math.max(0, Math.round((new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) - d) / 864e5));
+    if (v) c.innerHTML = `<b>${dias(v)} ${dias(v) === 1 ? 'día' : 'días'}</b><span>${dos(hoy.getHours())}:${dos(hoy.getMinutes())}:${dos(hoy.getSeconds())}</span>`; else c.textContent = 'Toda la noche';
+    $('.desde').textContent = ini && v !== ini ? `y ${dias(ini)} desde que todo empezó` : '';
+  }
+  function cuelgaTu() {
+    const t = ['No, cuelga tú', 'Tú primero', 'A la de tres', 'Nadie colgó']; const b = $('#colgar'); b.textContent = t[cuelga]; b.classList.remove('no'); b.offsetWidth; b.classList.add('no');
+    if (cuelga === 3) { b.disabled = true; avisa('Se quedaron dormidos. La llamada sigue.'); setTimeout(() => { cuelga = 0; b.disabled = false; b.textContent = 'Colgar'; }, 5000); } else cuelga++;
+  }
+  function editaFechas() {
+    abre('<div class="caja"><h3>Sus fechas</h3><label>El día que empezó todo <input type="date" id="f1"></label><label>El día que volvieron <input type="date" id="f2"></label><p class="nota">La llamada cuenta desde la segunda. Si la dejas vacía, cuenta desde la primera.</p><div class="botones"><button type="button" class="papel-btn chico" data-cierra>Listo</button></div></div>');
+    [['#f1', 'inicio'], ['#f2', 'vuelta']].forEach(([q, k]) => { const x = $(q, dlg); x.value = D.fechas[k] || ''; x.oninput = () => { D.fechas[k] = x.value; pintaReloj(); cambio(); }; });
   }
 
   /* ───────── La mesa de recortes ───────── */
@@ -507,10 +615,10 @@
     const l = leeDeseos(); l.push(t); try { localStorage.setItem('aly-deseos', JSON.stringify(l.slice(-40))); } catch {}
     const f = farol(t, l.length, (Math.random() < .5 ? 15 : 73) + Math.random() * 11, 9 + Math.random() * 13, celular.matches ? '26vw' : '11vw', true); $('#farolillos').append(f); i.value = ''; i.blur(); avisa('Ahí va tu deseo.');
   }
-  function papelitos(x, y) {
-    if (quieto.matches) return; const ks = Object.keys(F.formas);
-    for (let i = 0; i < 16; i++) {
-      const p = crea('span', { className: 'papelito', innerHTML: F.recorte(ks[Math.random() * ks.length | 0], VIVOS[Math.random() * VIVOS.length | 0]) }); p.style.left = x + 'px'; p.style.top = y + 'px'; document.body.append(p);
+  function papelitos(x, y, ks = Object.keys(F.formas), cols = VIVOS, n = 16) {
+    if (quieto.matches) return;
+    for (let i = 0; i < n; i++) {
+      const p = crea('span', { className: 'papelito', innerHTML: F.recorte(ks[Math.random() * ks.length | 0], cols[Math.random() * cols.length | 0]) }); p.style.left = x + 'px'; p.style.top = y + 'px'; document.body.append(p);
       const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 190, dx = Math.cos(a) * d, dy = Math.sin(a) * d - 120, g = Math.random() * 720 - 360;
       p.animate([{ transform: 'scale(.2)' }, { transform: `translate(${dx}px,${dy}px) rotate(${g / 2}deg) scale(1)`, offset: .45, easing: 'ease-in' }, { transform: `translate(${dx * 1.3}px,${dy + 420}px) rotate(${g}deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.1,.8,.4,1)' }).onfinish = () => p.remove();
     }
@@ -567,6 +675,13 @@
       if (b = q('[data-botella]')) return abreBotella(+b.dataset.botella);
       if (b = q('[data-estrella]')) return abreEstrella(+b.dataset.estrella);
       if (b = q('[data-cancion]')) return abreCancion(b.dataset.cancion);
+      if (b = q('[data-pareja]')) return saluda(b);
+      if (b = q('[data-video]')) return muestraPeli(+b.dataset.video);
+      if (q('#masvideo')) { D.videos.push({ fecha: '', titulo: '', texto: '' }); peli = D.videos.length - 1; cambio(); pintaCine(); return editaVideo(); }
+      if (q('#editavideo')) return editaVideo();
+      if (q('#colgar')) return cuelgaTu();
+      if (q('#fechas')) return editaFechas();
+      if (b = q('.guitarra')) { b.classList.remove('suena'); b.offsetWidth; b.classList.add('suena'); return Caja.rasguea(); }
       if (q('#play')) return void play();
       if (q('#grabar')) return void grabar();
       if (q('#subirvoz')) return void subeVoz();
@@ -588,7 +703,7 @@
       if (editando && itemSel && (e.key === 'Delete' || e.key === 'Backspace')) $('.item.sel .quita')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     });
     // Deslizar con el dedo
-    let ini = null; const libre = t => dlg.open || !$('#candado').hidden || escribiendo(t) || t.closest?.('.hojas,.fila,#horas');
+    let ini = null; const libre = t => dlg.open || !$('#candado').hidden || escribiendo(t) || t.closest?.('.hojas,.fila,.boletos,.corre,#horas');
     addEventListener('touchstart', e => { ini = e.touches.length === 1 && !libre(e.target) ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
     addEventListener('touchend', e => { if (!ini) return; const t = e.changedTouches[0], dx = t.clientX - ini[0], dy = t.clientY - ini[1]; ini = null; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) ir(actual + (dx < 0 ? 1 : -1)); }, { passive: true });
     let rueda = 0;

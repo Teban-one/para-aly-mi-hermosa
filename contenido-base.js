@@ -9,6 +9,7 @@ const BASE = {
     'ventanas.s': 'Abre las ventanas, una por una.',
     'correo.t': 'Llegó algo para ti',
     'correo.s': 'Toca el sobre.',
+    'suya': '',
     'sobre.para': 'Para Aly',
     'sobre.dir': 'Donde quiera que estés',
     'carta': 'Aly:\n\nQuise regalarte un día entero, de los que no se acaban. Por eso en esta página amanece cada vez que tú quieras.\n\nSi te fijas, el sol que la recorre eres tú. Sale contigo, cruza el cielo contigo, y cuando se hace de noche no se va: se queda encendido.\n\nGuarda esta carta. Ábrela otra vez cuando se te olvide lo mucho que te quiero.',
@@ -26,6 +27,10 @@ const BASE = {
     'radio.t': 'Ponle play',
     'radio.s': 'Esta cinta solo suena para ti.',
     'cinta': 'Para Aly, lado A',
+    'cine.t': 'Función de noche',
+    'cine.s': 'Elige un boleto y dale play.',
+    'once.t': '11:11',
+    'once.s': 'Pide un deseo.',
     'estrellas.t': 'Tu nombre ya estaba en el cielo',
     'estrellas.s': 'Las estrellas que más brillan guardan una fecha.',
     'final.t': 'Buenas noches, Aly',
@@ -64,6 +69,9 @@ const BASE = {
     { fecha: '', titulo: 'Lo que falta', texto: 'Las mejores fechas todavía no tienen número. Aquí les guardo su lugar.' },
     { fecha: '', titulo: '', texto: '' }
   ],
+  frases: ['Hola, Aly.', 'Siempre a juego.', 'Dale, que falta mucho día.'],
+  fechas: { inicio: '', vuelta: '' },
+  videos: [{ fecha: '', titulo: '', texto: '' }],
   hojas: [
     [
       { id: 'a1', t: 'corte', forma: 'helecho', c: '#1D3FBB', x: 24, y: 63, w: 40, r: -12 },
