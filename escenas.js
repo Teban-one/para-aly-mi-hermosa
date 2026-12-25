@@ -46,7 +46,7 @@ const HORAS = [
     cielo: ['#3FA7E3', '#6BBDEB', '#97D1EF', '#C6E6EC', '#FBF1C4'], astro: '#FFC21A', sol: [17, 24, .85], sm: [16, 12, .9],
     html: () => F.colina(51, C.lima, 36, 90, 0) + F.planta(52, C.bermellon, 4, 20, 44, -6, 1, { lobulos: 6 }) + F.planta(57, C.hoja, 88, 20, 48, 6, 1, { lobulos: 7 }) + F.planta(58, C.rosa, 79, 18, 24, -8, 2, { lobulos: 4 }) +
       `<div class="aves" aria-hidden="true">${veces(3, i => `<span style="--n:${i}">${F.recorte('ave', [C.crema, C.cobalto, C.crema][i])}</span>`)}</div>` +
-      titulo('correo', 'm-der') + F.colina(55, C.verde, 22, 70, 2) + M.pareja('correo', [13, 9, 25], [19, 9.5, 15]) +
+      titulo('correo', 'm-izq') + F.colina(55, C.verde, 22, 70, 2) + M.pareja('correo', [13, 9, 25], [19, 9.5, 15]) +
       `<div class="suya">${foto('cartasuya', 'su carta', 29)}${txt('suya', 'p', 'pie', 'Una carta suya')}</div>` +
       `<div class="correo"><div class="sobre toca" role="button" tabindex="0" aria-label="Abrir la carta">
           <div class="borde"></div>
@@ -99,12 +99,12 @@ const HORAS = [
       const rad = g => g * Math.PI / 180, P = (r, g) => `${(Math.cos(rad(g)) * r).toFixed(1)},${(Math.sin(rad(g)) * r).toFixed(1)}`;
       const gajos = veces(8, i => `<path d="M${P(66, i * 45 + 3)}L${P(150, i * 45 + 3)}A150,150 0 0 1 ${P(150, i * 45 + 42)}L${P(66, i * 45 + 42)}A66,66 0 0 0 ${P(66, i * 45 + 3)}Z" fill="${['#7B3FB5', '#A66BDB'][i % 2]}" opacity=".95"/>`);
       const focos = veces(24, i => `<circle r="4" cx="${P(150, i * 15).split(',')[0]}" cy="${P(150, i * 15).split(',')[1]}" fill="${i % 2 ? C.amarillo : C.crema}"/>`);
-      const carpa = (x, w, h, c1, c2, i) => `<svg class="capa carpa" style="left:${x}%;width:${w}vh;height:${h}vh;--i:${i}" viewBox="0 0 200 180" preserveAspectRatio="none" aria-hidden="true"><path d="M100,8L104,8 104,22 128,15 104,30 104,34 194,92 188,180 12,180 6,92 98,34Z" fill="${c1}"/><path d="M101,34L70,92 76,180 48,180 38,92ZM101,34L132,92 124,180 152,180 164,92Z" fill="${c2}"/><path d="M6,92Q18,110 38,92Q54,112 70,92Q100,114 132,92Q148,112 164,92Q182,110 194,92L190,84 10,84Z" fill="${C.crema}"/></svg>`;
+      const carpa = (x, w, h, c1, c2, i) => `<svg class="capa carpa" style="left:${x}%;width:calc(var(--v)*${w});height:calc(var(--v)*${h});--i:${i}" viewBox="0 0 200 180" preserveAspectRatio="none" aria-hidden="true"><path d="M100,8L104,8 104,22 128,15 104,30 104,34 194,92 188,180 12,180 6,92 98,34Z" fill="${c1}"/><path d="M101,34L70,92 76,180 48,180 38,92ZM101,34L132,92 124,180 152,180 164,92Z" fill="${c2}"/><path d="M6,92Q18,110 38,92Q54,112 70,92Q100,114 132,92Q148,112 164,92Q182,110 194,92L190,84 10,84Z" fill="${C.crema}"/></svg>`;
       return F.colina(81, C.magenta, 30, 80, 0) + carpa(3, 32, 36, C.cobalto, C.cielo, 1) + carpa(24, 22, 25, C.hoja, C.amarillo, 1) + carpa(86, 26, 29, C.bermellon, C.rosa, 1) +
         titulo('feria', 'izq m-cen') +
         `<div class="rueda"><svg class="patas" viewBox="-100 0 200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-30,0L-12,0 -52,200 -76,200ZM12,0L30,0 76,200 52,200Z" fill="${C.tinta}"/></svg>
           <div class="giro"><svg viewBox="-160 -160 320 320" aria-hidden="true"><circle r="150" fill="none" stroke="${C.crema}" stroke-width="7"/><circle r="66" fill="none" stroke="${C.crema}" stroke-width="7"/>${gajos}${focos}</svg>
-          ${veces(8, i => `<div class="cabina ${i % 2 ? 'azul' : 'roja'}" style="--a:${i * 45}deg"><div class="derecha"><svg class="toldo" viewBox="0 0 100 34" aria-hidden="true"><path d="M50,0Q92,6 98,24Q90,36 82,25Q74,37 66,25Q58,37 50,25Q42,37 34,25Q26,37 18,25Q10,36 2,24Q8,6 50,0Z" fill="${[C.bermellon, C.azul][i % 2]}"/></svg>${foto('feria' + i, 'la cabina ' + (i + 1), 50 + i)}</div></div>`)}</div></div>` +
+          ${veces(8, i => `<div class="cabina ${i % 2 ? 'azul' : 'roja'}" style="--a:${i * 45}deg"><div class="derecha"><svg class="toldo" viewBox="0 0 100 34" aria-hidden="true"><path d="M50,0Q92,6 98,24Q90,36 82,25Q74,37 66,25Q58,37 50,25Q42,37 34,25Q26,37 18,25Q10,36 2,24Q8,6 50,0Z" fill="${[C.bermellon, C.azul][i % 2]}"/></svg>${foto('feria' + i, 'la cabina ' + (i + 1), 50 + i)}</div></div>`)}</div><div class="cubo" aria-hidden="true"><div class="corona">${M.corona}</div></div></div>` +
         F.colina(83, '#7A1748', 17, 50, 2) + F.planta(84, C.ocre, 46, 5, 16, -5, 3, { lobulos: 4 }) + F.planta(86, C.coral, 80, 4, 20, 6, 3) +
         M.pareja('blanco', [24, 8.5, 26], [24, 8, 14], { brazo: 40, extra: `<g class="globito"><path d="M18,88Q2,50 6,18" fill="none" stroke="${C.crema}" stroke-width="1.6"/><path d="M6,-14Q24,-12 23,4Q20,18 7,20Q-8,17 -9,3Q-8,-12 6,-14Z" fill="${C.verde}"/></g>` });
     }
@@ -114,7 +114,7 @@ const HORAS = [
     cielo: ['#E9779C', '#F191A8', '#F7B0B2', '#FBCDB8', '#FFE7BD'], astro: '#FFF6E0', sol: [50, 44, .8], sm: [50, 40, 1.02],
     html: () => {
       const z = F.azar(67), PETALO = ['#F58FB0', '#FBC9D6', '#EC6A97', '#FFF6E0'];
-      const arbol = (x, h, g, i) => `<svg class="capa arbol" style="left:${x}%;--h:${h}vh;--i:${i}" viewBox="0 0 300 400" aria-hidden="true"><path d="M138,400Q150,300 136,214L96,160 108,152 142,190 146,120 158,120 160,196 206,146 216,156 168,226Q170,310 184,400Z" fill="#6E3B22"/>${[[84, 128, 74, 0], [214, 122, 78, 2], [150, 74, 84, 1], [110, 178, 50, 1], [200, 186, 48, 0]].map(([a, b, r, k], j) => `<path d="${F.blob(g + j, 11, r, .26)}" fill="${PETALO[k]}" transform="translate(${a} ${b})"/>`).join('')}${veces(9, j => `<path d="${F.flor(g + 20 + j, 5, 14, 46)}" fill="${PETALO[j % 2 ? 3 : 2]}" transform="translate(${50 + z() * 200 | 0} ${40 + z() * 150 | 0}) scale(${(.16 + z() * .1).toFixed(2)})"/>`)}</svg>`;
+      const arbol = (x, h, g, i) => `<svg class="capa arbol" style="left:${x}%;--h:calc(var(--v)*${h});--i:${i}" viewBox="0 0 300 400" aria-hidden="true"><path d="M138,400Q150,300 136,214L96,160 108,152 142,190 146,120 158,120 160,196 206,146 216,156 168,226Q170,310 184,400Z" fill="#6E3B22"/>${[[84, 128, 74, 0], [214, 122, 78, 2], [150, 74, 84, 1], [110, 178, 50, 1], [200, 186, 48, 0]].map(([a, b, r, k], j) => `<path d="${F.blob(g + j, 11, r, .26)}" fill="${PETALO[k]}" transform="translate(${a} ${b})"/>`).join('')}${veces(9, j => `<path d="${F.flor(g + 20 + j, 5, 14, 46)}" fill="${PETALO[j % 2 ? 3 : 2]}" transform="translate(${50 + z() * 200 | 0} ${40 + z() * 150 | 0}) scale(${(.16 + z() * .1).toFixed(2)})"/>`)}</svg>`;
       const puntos = [...veces(8, i => `${28},${452 - i * 32};`).split(';'), ...veces(13, i => { const a = Math.PI + i * Math.PI / 12; return `${(200 + Math.cos(a) * 172).toFixed(0)},${(200 + Math.sin(a) * 172).toFixed(0)};`; }).split(';'), ...veces(8, i => `${372},${228 + i * 32};`).split(';')].filter(Boolean).map(p => p.split(',').map(Number));
       const verde = puntos.map(([x, y], i) => `<path d="${F.formas.hoja().d}" fill="${[C.hoja, C.verde, C.lima][i % 3]}" transform="translate(${x} ${y}) rotate(${z() * 360 | 0}) scale(.44) translate(-50 -50)"/>`).join('');
       const flores = puntos.map(([x, y], i) => `<path d="${F.flor(300 + i, 5 + i % 3, 18, 46)}" fill="${PETALO[i % 4]}" transform="translate(${(x + z() * 16 - 8).toFixed(0)} ${(y + z() * 12 - 6).toFixed(0)}) scale(${(.42 + z() * .2).toFixed(2)})"/><circle cx="${x}" cy="${y}" r="4.5" fill="${C.ocre}"/>`).join('');
@@ -133,7 +133,7 @@ const HORAS = [
     html: () => {
       const ola = (i, color, alto, amp, t) => {
         let d = `M0,${amp}`; for (let x = 0; x < 2880; x += 180) d += `Q${x + 45},${-amp * .5} ${x + 90},${amp} T${x + 180},${amp}`;
-        return `<div class="capa ola" style="height:${alto}vh;--i:${i};--t:${t}s"><svg viewBox="0 0 2880 300" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L2880,300L0,300Z" fill="#0A0A30" opacity=".16" transform="translate(0,-7)"/><path d="${d}L2880,300L0,300Z" fill="${color}"/></svg></div>`;
+        return `<div class="capa ola" style="height:calc(var(--v)*${alto});--i:${i};--t:${t}s"><svg viewBox="0 0 2880 300" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L2880,300L0,300Z" fill="#0A0A30" opacity=".16" transform="translate(0,-7)"/><path d="${d}L2880,300L0,300Z" fill="${color}"/></svg></div>`;
       };
       const bot = i => `<button type="button" class="botella toca" data-botella="${i}" style="--n:${i}"><svg viewBox="0 0 70 160" aria-hidden="true"><path d="M26,14L44,14 44,46Q64,58 64,84L62,148Q35,158 8,148L6,84Q6,58 26,46Z" fill="${[C.verde, C.cielo, C.rosa, C.lima, C.lila][i]}"/><path d="M24,2L46,3 45,18 25,17Z" fill="${C.ocre}"/><path d="M20,72L50,68 53,134 22,138Z" fill="${C.crema}"/><path d="M27,82L45,80M27,94L46,92M28,106L44,104" stroke="${C.bermellon}" stroke-width="4" stroke-linecap="round"/><path d="M12,82Q12,66 22,58L25,62Q18,70 18,84L18,120L13,120Z" fill="#fff" opacity=".55"/></svg><span>Ábrela cuando <b></b></span></button>`;
       return titulo('mar', 'izq m-cen') + ola(0, '#5B3BB0', 60, 26, 26) +
@@ -149,7 +149,7 @@ const HORAS = [
     html: () => {
       const carrete = x => `<g transform="translate(${x} 158)"><circle r="42" fill="${C.crema}"/><g class="carrete"><path d="${F.flor(66, 6, 20, 33, .8)}" fill="${C.cobalto}"/><circle r="11" fill="${C.crema}"/></g></g>`;
       return F.colina(101, '#5A2C86', 40, 90, 0) + F.planta(102, C.magenta, 2, 18, 42, -6, 1, { lobulos: 6 }) + F.planta(103, C.azul, 91, 18, 46, 6, 1, { lobulos: 7 }) + F.colina(104, '#33206E', 24, 60, 1) +
-        titulo('radio', 'cen m-der') +
+        titulo('radio', 'cen m-izq') +
         `<div class="radio"><div class="cinta"><svg viewBox="0 0 560 350" aria-hidden="true"><path d="M20,8L540,4Q554,6 555,22L552,330Q550,346 534,346L24,348Q8,346 7,330L5,24Q6,10 20,8Z" fill="#0A0A30" opacity=".25" transform="translate(6,8)"/><path d="M20,8L540,4Q554,6 555,22L552,330Q550,346 534,346L24,348Q8,346 7,330L5,24Q6,10 20,8Z" fill="${C.bermellon}"/><path d="M36,34L524,30 522,246 38,248Z" fill="${C.crema}"/><path d="M36,206L523,204 522,246 38,248Z" fill="${C.ocre}"/><path d="M36,226L522,225 522,246 38,248Z" fill="${C.hoja}"/><path d="M118,100L442,98 444,216 116,218Z" fill="${C.tinta}"/><path d="M226,118L334,117 335,199 225,200Z" fill="${C.lila}"/>${carrete(172)}${carrete(388)}<path d="M112,346L132,278 428,276 450,346Z" fill="#B92413"/><circle cx="170" cy="318" r="10" fill="${C.tinta}"/><circle cx="392" cy="317" r="10" fill="${C.tinta}"/></svg>${txt('cinta', 'p', 'etiqueta', 'Título de la cinta')}</div>
           <div class="controles"><button type="button" class="papel-btn" id="play">Escuchar</button><span class="solo-edita"><button type="button" class="papel-btn chico claro" id="grabar">Grabar mi voz</button><button type="button" class="papel-btn chico claro" id="subirvoz">Subir audio</button><button type="button" class="papel-btn chico claro" id="quitarvoz">Quitar audio</button></span></div>
           <p class="tiempo" id="tiempo" aria-live="polite"></p>
@@ -208,3 +208,28 @@ const HORAS = [
     }
   }
 ];
+
+/* En celular el sol se acomoda a lo que de verdad cabe. Recibe W y H (pantalla visible), nav, arriba (muesca o barra),
+   t (dónde termina el título), d (espacio libre), alto(sel) y pon(nombre, px). Devuelve [x, y, diámetro]; con corona ocupa 1.36 veces su diámetro. */
+const CEL = (() => {
+  const { min, max } = Math, esquina = g => { const D = max(56, min(.27 * g.W, (g.t - g.arriba - 6) / 1.36)); return [g.W - 8 - .6 * D, g.arriba + 8 + .86 * D, D]; };
+  const encima = (a, b) => g => { const D = min(a * g.W, b * g.H); return [g.W / 2, g.arriba + 8 + .86 * D, D]; };
+  return {
+    // Con el sol en la esquina, el título aparta al menos lo que el sol necesita.
+    minimo: { ventanas: 98, correo: 98, tendedero: 98, mesa: 98, cine: 98, estrellas: 98, radio: 98 },
+    portada(g) {
+      const ar = g.alto('.arranque'), y = g.H - g.nav - 18 - ar - .29 * g.H, D = min(.49 * g.W, (y - g.arriba - 22) / 1.36); g.pon('--ar', ar);
+      return [g.W / 2, y - 12 - D / 2 - max(0, y - 22 - g.arriba - 1.36 * D) * .4, D];
+    },
+    ventanas: esquina, correo: esquina, tendedero: esquina, mesa: esquina, cine: esquina, estrellas: esquina,
+    radio(g) { g.pon('--can', g.alto('.canciones')); return esquina(g); },
+    jardin: encima(.25, .15), final: encima(.39, .2),
+    feria(g) { const libre = g.d - .13 * g.H, S = min(.79 * g.W, (libre - 14) / 1.24); return [g.W / 2, g.t + 10 + .63 * S + max(0, libre - 14 - 1.24 * S) * .5, S / 2.6]; },
+    arco(g) { const ra = g.alto('.retrato'), ha = min(.9 * g.W, g.d - ra - 26); g.pon('--ra', ra); g.pon('--ha', ha); return [g.W / 2, g.H - g.nav - ra - 16 - ha * .575, ha * .35]; },
+    mar(g) { const D = min(.38 * g.W, (.42 * g.H - g.t - 4) / 1.36); return [g.W / 2, .42 * g.H - D / 2, D]; },
+    once(g) {
+      const queda = g.d - 34 - g.alto('.llamada'), cw = max(.2 * g.W, min(.46 * g.W, (queda - .27 * g.W) / .906)), abajo = g.t + 18 + cw * .906, libre = queda - cw * .906, D = max(44, min(.3 * g.W, libre / 1.36)); g.pon('--cw', cw);
+      return [g.W / 2, abajo + .86 * D + max(0, libre - 1.36 * D) * .4, D];
+    }
+  };
+})();

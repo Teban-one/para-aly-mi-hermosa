@@ -54,7 +54,7 @@ const M = (() => {
   // La pareja de la mano. pos y cel: [x en %, abajo en vh, alto en vh] en computadora y en celular.
   function pareja(traje, pos, cel, { i = 3, extra = '', brazo = 16, clase = '' } = {}) {
     const [a, b] = trajes[traje], [x, y, h] = pos, [mx, my, mh] = cel;
-    return `<button type="button" class="capa pareja toca ${clase}" data-pareja aria-label="Saludar a los muñecos" style="--i:${i};--x:${x}%;--b:${y}vh;--h:${h}vh;--mx:${mx}%;--mb:${my}vh;--mh:${mh}vh"><svg viewBox="-8 -14 196 174" aria-hidden="true">${persona(a, brazo, -20, 'ella')}<g transform="translate(80 0)">${persona(b, 20, -brazo, 'el')}</g>${extra}</svg><span class="globo"></span></button>`;
+    return `<button type="button" class="capa pareja toca ${clase}" data-pareja aria-label="Saludar a los muñecos" style="--i:${i};--x:${x}%;--b:calc(var(--v)*${y});--h:calc(var(--v)*${h});--mx:${mx}%;--mb:calc(var(--v)*${my});--mh:calc(var(--v)*${mh})"><svg viewBox="-8 -14 196 174" aria-hidden="true">${persona(a, brazo, -20, 'ella')}<g transform="translate(80 0)">${persona(b, 20, -brazo, 'el')}</g>${extra}</svg><span class="globo"></span></button>`;
   }
 
   // Un cuarto visto desde afuera, con alguien dormido y el teléfono en llamada.

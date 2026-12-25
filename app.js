@@ -117,7 +117,36 @@
   function pintaTodo() {
     document.body.classList.toggle('editando', editando);
     $('#barra').hidden = !editando; $('#volver').hidden = editando || !PUEDE_EDITAR;
-    pintaFotos(); pintaTextos(); pintaFlores(); muestraFlor(florSel); pintaBotellas(); pintaCanciones(); pintaEstrellas(); pintaHojas(); pintaVoz(); pintaCine(); pintaReloj(); fondo();
+    pintaFotos(); pintaTextos(); pintaFlores(); muestraFlor(florSel); pintaBotellas(); pintaCanciones(); pintaEstrellas(); pintaHojas(); pintaVoz(); pintaCine(); pintaReloj(); acomoda(); fondo();
+  }
+
+  /* ───────── Medidas: lo que de verdad se ve, sin contar las barras del navegador ───────── */
+  let ancho = 0, alto = 0, jardin = null; const regla = $('#regla');
+  function mide() {
+    const W = regla.offsetWidth, H = regla.offsetHeight, R = document.documentElement, cel = celular.matches;
+    // Si solo se abrió el teclado, nada se mueve de su lugar.
+    if (W !== ancho || H >= alto || !document.activeElement?.matches('input,textarea,[contenteditable]')) { ancho = W; alto = H; }
+    const arriba = (parseFloat(getComputedStyle(regla).paddingTop) || 0) + (editando ? $('#barra').offsetHeight : $('#volver').hidden ? 0 : 46);
+    R.style.setProperty('--v', alto / 100 + 'px'); R.style.setProperty('--alto', alto + 'px'); R.style.setProperty('--arriba', arriba + 'px');
+    // Con la letra del teléfono agrandada cabe menos, igual que en uno más bajito.
+    const cabe = alto * 16 / (parseFloat(getComputedStyle(R).fontSize) || 16);
+    R.classList.toggle('corto', cel && cabe < 620); R.classList.toggle('mini', cel && cabe < 500); if (!cel) return;
+    const nav = $('#horas').offsetHeight, base = $('#sol').offsetWidth, c = $('#cartel');
+    // El letrero del jardín aparta desde el principio el lugar de su mensaje más largo.
+    const p = c.cloneNode(); p.removeAttribute('id'); p.style.cssText = 'position:absolute;left:0;right:0;margin-inline:auto;width:fit-content;min-height:0;visibility:hidden;animation:none'; c.after(p);
+    let m = 0; for (const t of [...D.flores, D.textos['jardin.s']]) { p.textContent = t; m = Math.max(m, p.offsetHeight); } p.remove(); c.style.setProperty('--cartel', m + 'px');
+    for (const h of HORAS) {
+      const e = $('#e-' + h.id), tit = $('.tit', e), pon = (k, v) => e.style.setProperty(k, v.toFixed(1) + 'px');
+      const g = { W: ancho, H: alto, nav, arriba, t: 0, d: 0, pon, alto: q => Math.max(0, ...$$(q, e).map(x => x.offsetHeight)) };
+      for (let v = 0; v < 3; v++) {
+        g.t = Math.max(tit ? tit.offsetTop + tit.offsetHeight : 0, arriba + (CEL.minimo[h.id] || 0)); g.d = alto - nav - g.t; pon('--t', g.t); pon('--d', g.d);
+        const [x, y, s] = CEL[h.id](g); pon('--s', s); pon('--sy', y); pon('--sb', y + s / 2); h.sm = [x / ancho * 100, y / alto * 100, s / base];
+      }
+      if (h.id === 'jardin') jardin = g;
+    }
+  }
+  function acomoda() {
+    mide(); $('#sol').classList.add('quieto'); pintaCielo(); pintaFlores(); cuentaHojas(); $('#sol').offsetWidth; $('#sol').classList.remove('quieto');
   }
 
   /* ───────── Escenario, sol y navegación ───────── */
@@ -133,7 +162,7 @@
   }
   const RADIOS = [1.02, .72, .46, .27];
   function colocaAstro(x, y, s) {
-    const W = innerWidth, H = innerHeight, px = W * x / 100, py = H * y / 100, M = Math.max(W, H * 1.15);
+    const W = ancho || innerWidth, H = alto || innerHeight, px = W * x / 100, py = H * y / 100, M = Math.max(W, H * 1.15);
     $('#sol').style.transform = `translate(${px}px,${py}px) scale(${s})`;
     $$('#cielo g').forEach((g, i) => { g.style.transform = `translate(${px}px,${py}px) rotate(${actual * (i % 2 ? 14 : -11)}deg) scale(${RADIOS[i] * M / 1000})`; });
   }
@@ -143,7 +172,7 @@
     $$('#cielo .aro').forEach((p, i) => { p.style.fill = h.cielo[i + 1]; });
     $('.rayos path').style.fill = h.noche ? h.cielo[4] : h.id === 'portada' ? C.amarillo : h.cielo[4] === h.astro ? C.crema : C.crema;
     $('.disco').style.backgroundColor = h.astro; $('#sol').style.setProperty('--astro', h.astro);
-    $('#sol').classList.toggle('noche', !!h.noche);
+    $('#sol').classList.toggle('noche', !!h.noche); $('#sol').classList.toggle('sincorona', h.id === 'feria');
     colocaAstro(x, y, s);
   }
   let tSol;
@@ -159,10 +188,10 @@
     clearTimeout(tSol); sol.classList.remove('salto', 'quieto');
     if (cruza) { // el sol se mete y sale la luna, o al revés
       const sube = HORAS[i].noche; sol.classList.add('salto');
-      sol.style.transform = `translate(${innerWidth * (sube ? .7 : .3)}px,${innerHeight * 1.3}px) scale(1)`;
+      sol.style.transform = `translate(${ancho * (sube ? .7 : .3)}px,${alto * 1.3}px) scale(1)`;
       tSol = setTimeout(() => {
         sol.classList.remove('salto'); sol.classList.add('quieto');
-        sol.style.transform = `translate(${innerWidth * (sube ? .05 : .5)}px,${innerHeight * 1.3}px) scale(.8)`; sol.offsetWidth; sol.classList.remove('quieto');
+        sol.style.transform = `translate(${ancho * (sube ? .05 : .5)}px,${alto * 1.3}px) scale(.8)`; sol.offsetWidth; sol.classList.remove('quieto');
         pintaCielo(); pintaFotos('sol');
       }, 620);
     } else { pintaCielo(); pintaFotos('sol'); }
@@ -192,7 +221,13 @@
   }
   function verImagen(src, pie = '') {
     abre('<figure><img alt=""></figure><figcaption></figcaption>', 'grande');
-    const im = $('img', dlg); im.onload = () => { if (im.naturalHeight > 1200) { im.classList.add('amplia'); if (!pie) $('figcaption', dlg).textContent = 'Tócala otra vez para acercarla.'; } }; im.src = src; $('img', dlg).alt = pie || 'Foto'; $('figcaption', dlg).textContent = pie;
+    const im = $('img', dlg), cap = $('figcaption', dlg); im.alt = pie || 'Foto'; cap.textContent = pie;
+    im.onload = () => {
+      if (im.naturalHeight > 1200) { im.classList.add('amplia'); cap.append(crea('small', { textContent: 'Tócala para acercarla.' })); }
+      // La foto cede el alto que necesite su texto, así no hay que deslizar para leerlo.
+      for (let i = 0; i < 3; i++) dlg.style.setProperty('--pf', cap.offsetHeight + 'px');
+    };
+    im.src = src;
   }
 
   /* ───────── Fotos ───────── */
@@ -246,8 +281,22 @@
   }
 
   /* ───────── Jardín ───────── */
-  let florSel = -1;
+  let florSel = -1, tAjuste;
   const rosa = i => `<path d="${F.flor(i + 300, 5, 37, 49, .75)}" fill="#F9AFC6"/><path d="${F.flor(i + 310, 5, 27, 36, .75)}" fill="${C.rosa}" transform="rotate(34)"/><path d="${F.flor(i + 320, 4, 16, 24, .75)}" fill="#E8628F"/><path d="M-3,3Q-9,-6 1,-9Q13,-10 12,2Q10,15 -4,13Q-18,9 -15,-6" fill="none" stroke="#A8285A" stroke-width="3" stroke-linecap="round"/>`;
+  function sitiosFlor(n) {
+    const { W, nav, d } = jardin, z = F.azar(77), mh = Math.min(82, d * .32), tapaX = W * .16 + mh * .92, tapaY = editando ? 0 : mh * 1.75, piso = editando ? 66 : 8; let l = [], s = 86;
+    for (; s >= 34; s -= 2) {
+      const a = s * 1.42, fila = s * .96; l = [];
+      for (let k = 0; piso + k * fila + a <= d - 4; k++) {
+        const y = piso + k * fila, x0 = y + a - s < tapaY ? tapaX : 4, c = Math.floor((W - 9 - x0) / s), cw = (W - 9 - x0) / c;
+        for (let j = 0; j < c; j++) l.push({ x: x0 + (j + .5) * cw + (k % 2 ? 1 : -1) * (cw - s) * .4 + (z() - .5) * s * .06, y: nav + y, k });
+      }
+      if (l.length >= n) break;
+    }
+    // Si ni así caben, se reparten a lo ancho aunque se toquen un poco.
+    if (l.length < n) l = Array.from({ length: n }, (_, i) => ({ x: s * .6 + (W - s * 1.2) * (n > 1 ? i / (n - 1) : .5), y: nav + piso + (i % 2) * s * .4, k: i % 2 }));
+    return Array.from({ length: n }, (_, i) => ({ ...(l[n > 1 ? Math.round(i * (l.length - 1) / (n - 1)) : l.length >> 1]), s }));
+  }
   function lugarFlor(i, total) {
     const filas = celular.matches ? (total > 15 ? 5 : 4) : 3, f = i % filas, enFila = Math.ceil((total - f) / filas), k = Math.floor(i / filas), z = F.azar(i * 31 + 7);
     const x = (k + ([.62, .12, .37, .87, .25][f] ?? .5) + (z() - .5) * .16) / enFila * (celular.matches ? f > 1 ? 56 : 90 : 68) + (celular.matches ? f > 1 ? 42 : 4 : 29);
@@ -255,11 +304,12 @@
     return { x, base, t, z };
   }
   function pintaFlores() {
-    const col = [C.bermellon, C.crema, C.rosa, C.amarillo, C.magenta, C.cobalto, C.coral, C.lila], n = D.flores.length;
+    const col = [C.bermellon, C.crema, C.rosa, C.amarillo, C.magenta, C.cobalto, C.coral, C.lila], n = D.flores.length, cel = celular.matches && jardin, sitios = cel ? sitiosFlor(n) : [];
     $('#flores').innerHTML = D.flores.map((_, i) => {
-      const { x, base, t, z } = lugarFlor(i, n), p = 5 + (i * 3 % 7), c = col[i % col.length], c2 = col[(i + 3) % col.length], w = (celular.matches ? 13.5 : 16) * t, a = w * (1.35 + z() * .35);
-      return `<button type="button" class="flor toca" data-flor="${i}" aria-label="Flor ${i + 1}" style="left:${x.toFixed(1)}%;bottom:${base.toFixed(1)}vh;--w:${w.toFixed(1)}vh;--a:${a.toFixed(1)}vh;--n:${i};z-index:${i % 5}"><svg class="tallo" viewBox="-40 -100 80 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-3,2Q4,-50 -2,-100L3,-100Q9,-50 4,2Z" fill="#0F5A33"/><path d="M1,-20Q-30,-24 -34,-46Q-8,-44 2,-26Q14,-52 36,-52Q30,-26 3,-16Z" fill="${i % 2 ? '#0F5A33' : '#14743F'}"/></svg><svg class="cabeza" viewBox="-50 -50 100 100" aria-hidden="true">${i % 3 ? `<path d="${F.flor(i + 300, p, 17 + p, 48, .55)}" fill="${c}"/><path d="${F.flor(i + 400, 5 + i % 4, 10, 22, .5)}" fill="${c2}"/><path d="${F.blob(i + 500, 7, 8, .3)}" fill="${C.ocre}"/>` : rosa(i)}</svg></button>`;
+      const q = sitios[i], { x, base, t, z } = lugarFlor(i, n), p = 5 + (i * 3 % 7), c = col[i % col.length], c2 = col[(i + 3) % col.length], w = (celular.matches ? 13.5 : 16) * t, a = w * (1.35 + z() * .35);
+      return `<button type="button" class="flor toca" data-flor="${i}" aria-label="Flor ${i + 1}" style="${q ? `left:${q.x.toFixed(1)}px;bottom:${q.y.toFixed(1)}px;--w:${q.s}px;--a:${(q.s * 1.42).toFixed(1)}px;z-index:${20 - q.k}` : `left:${x.toFixed(1)}%;bottom:calc(var(--v)*${base.toFixed(1)});--w:calc(var(--v)*${w.toFixed(1)});--a:calc(var(--v)*${a.toFixed(1)});z-index:${i % 5}`};--n:${i}"><svg class="tallo" viewBox="-40 -100 80 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-3,2Q4,-50 -2,-100L3,-100Q9,-50 4,2Z" fill="#0F5A33"/><path d="M1,-20Q-30,-24 -34,-46Q-8,-44 2,-26Q14,-52 36,-52Q30,-26 3,-16Z" fill="${i % 2 ? '#0F5A33' : '#14743F'}"/></svg><svg class="cabeza" viewBox="-50 -50 100 100" aria-hidden="true">${i % 3 ? `<path d="${F.flor(i + 300, p, 17 + p, 48, .55)}" fill="${c}"/><path d="${F.flor(i + 400, 5 + i % 4, 10, 22, .5)}" fill="${c2}"/><path d="${F.blob(i + 500, 7, 8, .3)}" fill="${C.ocre}"/>` : rosa(i)}</svg></button>`;
     }).join('');
+    $$('.flor')[florSel]?.classList.add('elegida');
   }
   function muestraFlor(i) {
     florSel = i < D.flores.length ? i : -1; const c = $('#cartel'), hay = florSel >= 0;
@@ -274,7 +324,7 @@
     if (!c.textContent.trim()) c.textContent = '';
     const v = c.textContent.replace(/\n$/, '');
     if (c.id === 'cartel') { if (florSel >= 0) D.flores[florSel] = v; else D.textos['jardin.s'] = v; } else D.textos[c.dataset.t] = v;
-    cambio();
+    cambio(); clearTimeout(tAjuste); tAjuste = setTimeout(() => { mide(); pintaCielo(); }, 250);
   });
   function siembra(e) {
     if (editando) return muestraFlor(-1);
@@ -657,7 +707,7 @@
     e.innerHTML = `<div><svg viewBox="0 0 100 130" aria-hidden="true"><path d="M20,8Q50,-3 80,8L93,96Q50,110 7,96Z" fill="${['#FFB43A', '#FF8E4A', '#FFCB52'][i % 3]}"/><path d="M50,3L58,4 62,102 38,102 42,4Z" fill="#fff" opacity=".22"/><path d="M7,96Q50,110 93,96L88,108Q50,120 12,108Z" fill="#C4420F"/><path d="M50,104Q60,114 50,126Q40,114 50,104Z" fill="#FFF1B8"/></svg><p></p></div>`;
     $('p', e).textContent = t; return e;
   }
-  const LUGARES = { ancho: [[12, 34], [87, 32], [25, 14], [76, 12], [8, 60], [92, 58], [34, 7], [66, 6], [20, 52], [80, 50], [4, 12], [95, 10]], alto: [[13, 43], [87, 42], [16, 15], [85, 17], [9, 62], [91, 61], [32, 4], [64, 3]] };
+  const LUGARES = { ancho: [[12, 34], [87, 32], [25, 14], [76, 12], [8, 60], [92, 58], [34, 7], [66, 6], [20, 52], [80, 50], [4, 12], [95, 10]], alto: [[13, 2], [87, 3], [12, 18], [88, 19], [12, 67], [88, 65]] };
   function pintaFaroles() {
     const c = $('#farolillos'), m = celular.matches, sitios = LUGARES[m ? 'alto' : 'ancho'], des = leeDeseos().slice(-sitios.length); c.replaceChildren();
     sitios.forEach(([x, y], i) => { const t = des[i]; c.append(farol(t || '', i, x, y, t ? m ? '21vw' : '10vw' : `${(m ? 17 : 8.6) * (.42 + i % 3 * .12)}vw`)); });
@@ -665,7 +715,7 @@
   function sueltaDeseo(e) {
     e.preventDefault(); const i = $('#deseo'), t = i.value.trim(); if (!t) return i.focus();
     const l = leeDeseos(); l.push(t); try { localStorage.setItem('aly-deseos', JSON.stringify(l.slice(-40))); } catch {}
-    const f = farol(t, l.length, (Math.random() < .5 ? 15 : 73) + Math.random() * 11, 9 + Math.random() * 13, celular.matches ? '26vw' : '11vw', true); $('#farolillos').append(f); i.value = ''; i.blur(); avisa('Ahí va tu deseo.');
+    const f = farol(t, l.length, celular.matches ? Math.random() < .5 ? 14 : 86 : (Math.random() < .5 ? 15 : 73) + Math.random() * 11, 9 + Math.random() * 13, celular.matches ? '26vw' : '11vw', true); $('#farolillos').append(f); i.value = ''; i.blur(); avisa('Ahí va tu deseo.');
   }
   function papelitos(x, y, ks = Object.keys(F.formas), cols = VIVOS, n = 16) {
     if (quieto.matches) return;
@@ -715,7 +765,11 @@
       if (b = q('[data-ir]')) { if (b.closest('#e-portada')) papelitos(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2); return ir(+b.dataset.ir); }
       if (b = q('.letra')) { const r = b.getBoundingClientRect(); return papelitos(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2); }
       if (b = q('.postigos')) { const v = b.closest('.ventana'), ab = v.classList.toggle('abierta'); b.setAttribute('aria-expanded', ab); return; }
-      if (b = q('.amplia')) return void dlg.classList.toggle('lupa');
+      if (b = q('.amplia')) {
+        // Se acerca justo donde se tocó.
+        const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, cerca = dlg.classList.toggle('lupa');
+        if (cerca) dlg.scrollTo(b.offsetWidth * x - dlg.clientWidth / 2, b.offsetHeight * y - dlg.clientHeight / 2); return;
+      }
       if (q('dialog')) return;
       if (b = q('[data-foto]')) { e.stopPropagation(); return editando ? D.medios[b.dataset.foto] ? ajustaFoto(b.dataset.foto) : cambiaFoto(b.dataset.foto) : verFoto(b.dataset.foto); }
       if (!editando && (b = q('.item[role=button]'))) return verImagen($('img', b).src);
@@ -766,7 +820,8 @@
     addEventListener('touchend', e => { if (!ini) return; const t = e.changedTouches[0], dx = t.clientX - ini[0], dy = t.clientY - ini[1]; ini = null; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) ir(actual + (dx < 0 ? 1 : -1)); }, { passive: true });
     let rueda = 0;
     addEventListener('wheel', e => { if (dlg.open || !$('#candado').hidden || e.ctrlKey || e.target.closest?.('[data-libre]') || Date.now() - rueda < 1100) return; const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (Math.abs(d) < 24) return; rueda = Date.now(); ir(actual + (d > 0 ? 1 : -1)); }, { passive: true });
-    let tR; addEventListener('resize', () => { clearTimeout(tR); tR = setTimeout(() => { $('#sol').classList.add('quieto'); pintaCielo(); pintaFlores(); cuentaHojas(); setTimeout(() => $('#sol').classList.remove('quieto'), 40); }, 120); });
+    let tR; const reajusta = () => { clearTimeout(tR); tR = setTimeout(() => { if (regla.offsetWidth !== ancho || regla.offsetHeight !== alto) acomoda(); }, 90); };
+    new ResizeObserver(reajusta).observe(regla); addEventListener('resize', reajusta); addEventListener('focusout', () => setTimeout(reajusta, 350)); document.fonts?.ready.then(acomoda);
     // Si el navegador no dejó sonar al abrir, el primer toque en cualquier parte la enciende.
     for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, e => { if (!e.target.closest?.('#musica') && toca()) Caja.prende(); }, true);
     document.addEventListener('visibilitychange', () => { fondo(); if (document.hidden) Caja.duerme(); });
@@ -776,7 +831,7 @@
   const abreVentanas = () => $$('.ventana').forEach(v => v.classList.add('abierta'));
 
   (async () => {
-    monta(); eventos();
+    monta(); mide(); eventos();
     // El amanecer: el sol empieza debajo del horizonte.
     $('#sol').classList.add('quieto'); $('#cielo').style.backgroundColor = '#141B52'; $$('#cielo .aro').forEach((p, i) => { p.style.fill = ['#1C2466', '#27307C', '#343C92', '#4A4AA6'][i]; }); $('.disco').style.backgroundColor = C.bermellon;
     colocaAstro(50, 120, 1); $('#sol').offsetWidth; $('#sol').classList.remove('quieto');

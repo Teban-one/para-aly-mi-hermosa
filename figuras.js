@@ -111,13 +111,13 @@ const F = (() => {
     const z = azar(seed), p = [];
     for (let x = -80; x <= 1520; x += 200) p.push([x, 20 + amp * z()]);
     const d = suave(p, false) + 'L1520,420L-80,420Z';
-    return `<svg class="capa colina" style="--h:${alto}vh;--i:${i}" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="#0A0A30" opacity=".17" transform="translate(0,-9)"/><path d="${d}" fill="${color}"/></svg>`;
+    return `<svg class="capa colina" style="--h:calc(var(--v)*${alto});--i:${i}" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="#0A0A30" opacity=".17" transform="translate(0,-9)"/><path d="${d}" fill="${color}"/></svg>`;
   }
 
   // Planta suelta: x en %, b y h en vh.
   function planta(seed, color, x, b, h, giro = 0, i = 2, o = {}) {
     const a = alga(seed, o);
-    return `<div class="capa planta" style="left:${x}%;bottom:${b}vh;--h:${h}vh;--g:${giro}deg;--i:${i};--t:${5 + seed % 4}s">${svg(a, color, 'aria-hidden="true"')}</div>`;
+    return `<div class="capa planta" style="left:${x}%;bottom:calc(var(--v)*${b});--h:calc(var(--v)*${h});--g:${giro}deg;--i:${i};--t:${5 + seed % 4}s">${svg(a, color, 'aria-hidden="true"')}</div>`;
   }
 
   return { azar, suave, blob, alga, flor, estrella, formas, svg, recorte, cuadro, colina, planta };
