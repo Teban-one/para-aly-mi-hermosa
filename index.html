@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2B3A8F">
+<title>Un día para Aly</title>
+<meta name="description" content="Un día entero de papel, hecho para Aly.">
+<meta property="og:title" content="Un día para Aly">
+<meta property="og:description" content="Hoy el día completo es tuyo.">
+<meta property="og:image" content="https://teban-one.github.io/para-aly-mi-hermosa/portada.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath fill='%23EE3B24' d='M0-48 10-30 28-40 28-20 48-14 34 0 48 16 27 20 26 40 9 30-2 48-12 30-30 38-28 19-48 13-34-1-47-17-27-20-25-40-9-30z'/%3E%3Ccircle r='25' fill='%23FFD23F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Gabarito:wght@400;600;800&family=Mansalva&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<svg id="cielo" aria-hidden="true"></svg>
+
+<div id="sol">
+  <div class="rayos" aria-hidden="true"></div>
+  <div class="disco" data-foto="sol" data-nombre="el sol"></div>
+</div>
+
+<main id="escenario"></main>
+
+<div class="grano" aria-hidden="true"></div>
+
+<button id="musica" class="redondo" type="button" aria-pressed="false" aria-label="Música de cajita">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.2V5.4l11-2.2v12.6a3 3 0 1 1-2-2.8V7.6L11 9v9.4a3 3 0 1 1-2-.2z" fill="currentColor"/></svg>
+</button>
+
+<nav id="horas" aria-label="Horas del día"></nav>
+
+<div id="barra" hidden>
+  <p><b>Estás editando.</b> <span id="estado">Toca cualquier texto o foto para cambiarlo.</span></p>
+  <div>
+    <button type="button" id="ver">Ver como Aly</button>
+    <button type="button" id="publicar" class="fuerte">Publicar</button>
+  </div>
+</div>
+<button id="volver" type="button" class="papel-btn" hidden>Seguir editando</button>
+
+<dialog id="dlg"></dialog>
+<div id="candado" hidden></div>
+<input type="file" id="archivo" hidden>
+<div id="aviso" role="status" aria-live="polite"></div>
+
+<script src="figuras.js"></script>
+<script src="contenido-base.js"></script>
+<script src="escenas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
